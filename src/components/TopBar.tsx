@@ -17,9 +17,11 @@ interface Props {
   syncedAt?: string
   /** Show month nav and the Week / Month switch (timeline only). */
   timeline?: boolean
+  /** Centred page title when not on the timeline. */
+  title?: string
 }
 
-export function TopBar({ view = 'week', anchor = null, label, stale, syncedAt, timeline = true }: Props) {
+export function TopBar({ view = 'week', anchor = null, label, stale, syncedAt, timeline = true, title }: Props) {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
@@ -43,6 +45,7 @@ export function TopBar({ view = 'week', anchor = null, label, stale, syncedAt, t
       <Link href={hrefWith('/', { ...state, anchor: null })} className={styles.logo} aria-label="Planner home">
         <Image src="/logo.jpg" alt="bluugu" width={48} height={48} priority />
       </Link>
+      {!timeline && <div className={styles.pageTitle}>{title}</div>}
       {timeline && (
         <nav className={styles.centre} aria-label="Dates">
           <button type="button" className={styles.chev} onClick={() => move(-1)} aria-label={view === 'month' ? 'Previous month' : 'Previous week'}>‹</button>
