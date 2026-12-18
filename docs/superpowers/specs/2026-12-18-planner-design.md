@@ -107,7 +107,7 @@ Dates: **Date** holds a single day or a start → end range. For commissions, th
 - **Card:** cover image (or a grey placeholder), a type tag in the type's colour, title, and line. Commission / Collab cards add the stage, a percentage and a progress bar. Clicking a card opens it on the item page.
 - **Type colours:** Content blue, Product drop black, Product dev orange, Website live green, Commission / Collab purple. A legend sits above the strip.
 - **Side panel:** collections grouped by line, each with its cover, name and key dates. The key dates are the earliest Content date, the Website live date and the Product drop date among its items. Commission items show their progress bar here too. Clicking a collection slides the strip to its earliest upcoming date. A season picker (e.g. SS27) filters the panel.
-- **Bottom bar:** line toggles (All plus the five lines, any combination on), "Page 1 / 2", and "Lookbook →". The toggle state is kept in the URL so a reload keeps it.
+- **Bottom bar:** line toggles (All plus the five lines, any combination on), "Page 1 / 2" (only shows which of the two main pages you're on, Timeline or Lookbook; it isn't pagination), and "Lookbook →". The toggle state is kept in the URL so a reload keeps it.
 
 ### 02 · Lookbook
 
@@ -120,7 +120,7 @@ Dates: **Date** holds a single day or a start → end range. For commissions, th
 
 Fields, as in the wireframe: Images (drop zone and thumbnails; the first is the cover), Title, Line, Type, Date (single or start → end), Collection (pick one or "+ New collection"), Status, Link, and Notes.
 - When Type = Content, the Format, Hook and Platform fields appear.
-- When Type = Commission / Collab, a box appears with Client, Due date and a Stage stepper. The progress shown comes from Stage.
+- When Type = Commission / Collab, a box appears with Client, Due date and a Stage stepper. The progress shown comes from Stage. The Due date field is not a separate property: it edits the end of Date (or the single Date when there's no range). It and the main Date field are kept consistent in the form (builder's call).
 - "Notes" is written as the first paragraph of the Notion page body on create. When editing, existing page content is never overwritten.
 - Saving creates or updates the Notion row straight away, and the planner's cache for it is cleared.
 - Delete moves the item to Notion's trash, after a confirmation.
