@@ -1,0 +1,2 @@
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; line-height: 1; padding: 4px 7px 4px 6px; border-radius: 999px; color: #222; white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }

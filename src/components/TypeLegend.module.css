@@ -1,0 +1,3 @@
+.legend { list-style: none; margin: 0; padding: 14px 24px 10px; display: flex; gap: 18px; font-size: 11.5px; color: #333; border-bottom: 1px solid #ececec; background: #fafafa; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; }

@@ -1,0 +1,19 @@
+.bar { height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 24px; border-bottom: 1px solid #e6e6e6; background: #fff; }
+.logo { display: flex; align-items: center; width: 48px; height: 48px; }
+.logo img { width: 48px; height: 48px; object-fit: contain; }
+.centre { display: flex; align-items: center; gap: 14px; }
+.chev { border: 0; background: none; font-size: 18px; color: #555; cursor: pointer; padding: 4px 6px; }
+.chev:hover { color: #111; }
+.month { font-size: 19px; font-weight: 600; min-width: 170px; text-align: center; }
+.today { border: 1px solid #d6d6d6; border-radius: 999px; padding: 7px 14px; font-size: 13px; }
+.today:hover { border-color: #888; }
+.right { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+.switch { display: flex; background: #f0f0f0; border-radius: 999px; padding: 2px; font-size: 11px; }
+.switch a { padding: 4px 10px; border-radius: 999px; color: #555; }
+.switch a[aria-current='true'] { background: #111; color: #fff; }
+.sync { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #555; white-space: nowrap; }
+.syncDot { width: 7px; height: 7px; border-radius: 50%; }
+.refresh { border: 0; background: none; cursor: pointer; color: #888; font-size: 14px; padding: 2px 4px; }
+.refresh:hover { color: #111; }
+.spin { display: inline-block; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,6 @@
+.wrap { display: flex; flex-direction: column; gap: 5px; }
+.row { display: flex; justify-content: space-between; font-size: 10.5px; color: #444; }
+.pct { color: #8A4DFF; }
+.bar { height: 3px; background: #ece6fb; border-radius: 2px; overflow: hidden; }
+.barThin { height: 2px; background: #ece6fb; overflow: hidden; }
+.fill { height: 100%; background: #8A4DFF; }

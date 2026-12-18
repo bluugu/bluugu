@@ -28,3 +28,12 @@ describe('domain', () => {
     expect(typeColour(null)).toBe('#BDBDBD')
   })
 })
+
+import { stageStep } from './domain'
+describe('stageStep', () => {
+  it('counts steps done out of 6', () => {
+    expect(stageStep('Brief')).toBe(0)
+    expect(stageStep('Revisions')).toBe(3)
+    expect(stageStep('Delivered')).toBe(6)
+  })
+})

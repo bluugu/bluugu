@@ -1,0 +1,4 @@
+.panel { width: 210px; flex: none; border-right: 1px solid #e6e6e6; background: #fff; display: flex; flex-direction: column; min-height: 0; }
+.foot { margin-top: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.newItem { display: block; text-align: center; background: #111; color: #fff; border-radius: 999px; padding: 10px 0; font-size: 13px; font-weight: 600; }
+.newItem:hover { background: #333; }

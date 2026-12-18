@@ -50,9 +50,9 @@ export function progressFor(stage: Stage | null): number | null {
   return Math.round((STAGES.indexOf(stage) / 6) * 100)
 }
 
-/** Position of a stage as "n/6" (Brief = 1). */
+/** Steps done out of 6, matching the percent: Brief 0/6 … Final 4/6, Delivered 6/6. */
 export function stageStep(stage: Stage): number {
-  return STAGES.indexOf(stage) + 1
+  return stage === 'Delivered' ? 6 : STAGES.indexOf(stage)
 }
 
 const TYPE_COLOURS: Record<ItemType, string> = {
