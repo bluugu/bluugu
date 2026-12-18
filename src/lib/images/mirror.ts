@@ -44,6 +44,9 @@ export async function ensureMirrored(pageId: string, key: string): Promise<Image
   return { body: downloaded.bytes, contentType: downloaded.contentType }
 }
 
+// Raster formats only: an SVG served from the app's own domain could run a script.
+const RASTER = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/heic', 'image/heif'])
+
 async function download(url: string): Promise<{ bytes: Uint8Array; contentType: string } | null> {
   // Fake data: placeholder files live in /public.
   if (url.startsWith('/fixtures/')) {
@@ -53,7 +56,7 @@ async function download(url: string): Promise<{ bytes: Uint8Array; contentType: 
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(15_000) })
     const contentType = res.headers.get('content-type')?.split(';')[0].trim() ?? ''
-    if (!res.ok || !contentType.startsWith('image/')) return null
+    if (!res.ok || !RASTER.has(contentType)) return null
     const bytes = new Uint8Array(await res.arrayBuffer())
     if (bytes.byteLength > MAX_BYTES) return null
     return { bytes, contentType }

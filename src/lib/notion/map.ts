@@ -3,6 +3,7 @@ import {
   LINES, TYPES, STATUSES, STAGES, isOneOf,
   type Collection, type Item, type ItemType, type Line, type PlannerImage, type Stage, type Status,
 } from '../domain'
+import { createHash } from 'node:crypto'
 import { fileKey, imageSrc } from '../images/keys'
 
 export interface ItemInput {
@@ -96,6 +97,20 @@ function imagesOf(page: PageObjectResponse, name: 'Images' | 'Cover'): PlannerIm
   return filesOf(page, name).map((f) => ({ pageId: page.id, fileKey: f.key, name: f.name, src: imageSrc(page.id, f.key) }))
 }
 
+/**
+ * Version stamp used for the "changed in Notion" check. Notion rounds last_edited_time
+ * to the minute, so a fingerprint of the property values is added to catch
+ * same-minute edits. File URLs are re-signed on every read, so files count by key.
+ */
+export function versionOf(page: PageObjectResponse): string {
+  const props: Record<string, unknown> = {}
+  for (const [name, p] of Object.entries(page.properties as Record<string, Prop>)) {
+    props[name] = p?.type === 'files' ? filesOf(page, name as 'Images').map((f) => f.key) : p
+  }
+  const hash = createHash('sha1').update(JSON.stringify(props)).digest('hex').slice(0, 12)
+  return `${page.last_edited_time}#${hash}`
+}
+
 export function pageToItem(page: PageObjectResponse): Item {
   const { start, end } = dateRange(page)
   return {
@@ -114,7 +129,7 @@ export function pageToItem(page: PageObjectResponse): Item {
     format: selectName(page, 'Format'),
     hook: textOf(page, 'Hook'),
     platform: selectName(page, 'Platform'),
-    lastEdited: page.last_edited_time,
+    lastEdited: versionOf(page),
   }
 }
 
@@ -148,4 +163,30 @@ export function itemInputToProperties(input: ItemInput): Record<string, unknown>
     Link: { url: input.link || null },
     Collection: { relation: input.collectionId ? [{ id: input.collectionId }] : [] },
   }
+}
+
+const norm = (v: string | null | undefined) => (v ? v : null)
+
+/**
+ * Only the properties the person actually changed, compared with the item as it is
+ * in Notion now. Anything the form can't show (an unknown Status, a Format the app
+ * doesn't list) stays untouched in Notion.
+ */
+export function changedProperties(input: ItemInput, before: Item): Record<string, unknown> {
+  const all = itemInputToProperties(input)
+  const same: Record<string, boolean> = {
+    Title: input.title === before.title,
+    Date: norm(input.start) === before.start && (input.start ? norm(input.end) : null) === before.end,
+    Line: norm(input.line) === before.line,
+    Type: norm(input.type) === before.type,
+    Status: norm(input.status) === before.status,
+    Stage: norm(input.stage) === before.stage,
+    Format: norm(input.format) === before.format,
+    Platform: norm(input.platform) === before.platform,
+    Hook: norm(input.hook) === before.hook,
+    Client: norm(input.client) === before.client,
+    Link: norm(input.link) === before.link,
+    Collection: norm(input.collectionId) === before.collectionId,
+  }
+  return Object.fromEntries(Object.entries(all).filter(([k]) => !same[k]))
 }

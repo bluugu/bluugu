@@ -45,6 +45,13 @@ describe('ensureMirrored', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>', { headers: { 'content-type': 'text/html' } })))
     expect(await ensureMirrored('p1', 'k1')).toBeNull()
   })
+  it('refuses SVG files, which can carry scripts', async () => {
+    get.mockResolvedValue(null)
+    freshFiles.mockResolvedValue([{ key: 'k1', url: 'https://x/a.svg', name: 'a.svg' }])
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<svg><script>alert(1)</script></svg>', { headers: { 'content-type': 'image/svg+xml' } })))
+    expect(await ensureMirrored('p1', 'k1')).toBeNull()
+    expect(put).not.toHaveBeenCalled()
+  })
   it('still serves the image when the store is unavailable', async () => {
     get.mockRejectedValue(new Error('store down'))
     put.mockRejectedValue(new Error('store down'))

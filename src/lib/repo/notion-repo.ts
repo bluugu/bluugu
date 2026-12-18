@@ -1,6 +1,6 @@
 import { Client, type PageObjectResponse } from '@notionhq/client'
 import type { Collection, Item, Line } from '../domain'
-import { filesOf, itemInputToProperties, pageToCollection, pageToItem, type ItemInput } from '../notion/map'
+import { changedProperties, filesOf, itemInputToProperties, pageToCollection, pageToItem, versionOf, type ItemInput } from '../notion/map'
 import { withRetry, type RetryOptions } from '../notion/retry'
 import { CONFLICT_MESSAGE, notionMessage, type FreshFile, type PlannerRepo, type SaveResult } from './types'
 
@@ -90,11 +90,13 @@ export class NotionRepo implements PlannerRepo {
   async updateItem(id: string, input: ItemInput, openedLastEdited: string): Promise<SaveResult> {
     try {
       const current = await this.getPage(id)
-      if (current.last_edited_time !== openedLastEdited) return { ok: false, reason: 'conflict', message: CONFLICT_MESSAGE }
-      // Properties only: the page body (Idea / Why / To-do) is never touched.
-      const properties = itemInputToProperties(input)
+      if (versionOf(current) !== openedLastEdited) return { ok: false, reason: 'conflict', message: CONFLICT_MESSAGE }
+      // Properties only, and only the changed ones: the page body (Idea / Why / To-do)
+      // and values the form can't show are never touched.
+      const properties = changedProperties(input, pageToItem(current))
       const images = await this.rebuildImages(current, input)
       if (images) properties.Images = { files: images }
+      if (Object.keys(properties).length === 0) return { ok: true, id }
       await this.call(() => this.client.pages.update({ page_id: id, properties: properties as never }))
       return { ok: true, id }
     } catch (err) {

@@ -11,7 +11,8 @@ const fullRowFirstUrl = 'https://prod-files-secure.s3.us-west-2.amazonaws.com/ab
 describe('pageToItem', () => {
   it('maps a full row', () => {
     const it0 = pageToItem(page('fullRow'))
-    expect(it0).toMatchObject({ title: 'SS27 Drop 01', line: 'bluu', type: 'Product drop', status: 'Ready', start: '2026-12-21', end: null, link: 'https://bluugu.com/ss27', collectionId: 'cccccccc-0000-0000-0000-000000000001', lastEdited: '2026-12-10T09:00:00.000Z' })
+    expect(it0).toMatchObject({ title: 'SS27 Drop 01', line: 'bluu', type: 'Product drop', status: 'Ready', start: '2026-12-21', end: null, link: 'https://bluugu.com/ss27', collectionId: 'cccccccc-0000-0000-0000-000000000001', })
+    expect(it0.lastEdited.startsWith('2026-12-10T09:00:00.000Z')).toBe(true)
     expect(it0.images).toHaveLength(2)
     expect(it0.images[0].src).toBe(`/api/img/${page('fullRow').id}/${fileKey(fullRowFirstUrl)}`)
   })

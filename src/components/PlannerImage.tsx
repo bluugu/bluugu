@@ -1,10 +1,9 @@
 'use client'
 import { useState } from 'react'
-import type { PlannerImage as Img } from '@/lib/domain'
 import styles from './PlannerImage.module.css'
 
 /** A private planner image, or a grey placeholder when missing or broken. */
-export function PlannerImage({ image, alt, className }: { image: Img | null; alt: string; className?: string }) {
+export function PlannerImage({ image, alt, className }: { image: { src: string } | null; alt: string; className?: string }) {
   const [broken, setBroken] = useState(false)
   if (!image || broken) {
     return (

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import fixtures from '../notion/__fixtures__/pages.json'
 import { NotionRepo, type NotionLike } from './notion-repo'
-import { emptyInput } from '../notion/map'
+import { emptyInput, pageToItem, versionOf } from '../notion/map'
 
 const full = fixtures.fullRow
 const id = full.id
@@ -54,22 +54,42 @@ describe('NotionRepo', () => {
     expect(client.pages.update).not.toHaveBeenCalled()
   })
 
+  it('keeps Notion values the form does not know when saving', async () => {
+    const onHold = { ...full, properties: { ...full.properties, Status: { id: 's', type: 'select', select: { id: 'x', name: 'On hold', color: 'default' } } } }
+    client.pages.retrieve.mockResolvedValue(onHold as never)
+    const opened = pageToItem(onHold as never)
+    const res = await repo.updateItem(id, input({ ...opened, title: 'New title', keepImageKeys: repo.keysOf(onHold as never), newUploadIds: [] }), versionOf(onHold as never))
+    expect(res).toEqual({ ok: true, id })
+    const sent = (client.pages.update.mock.calls[0] as unknown as [{ properties: Record<string, unknown> }])[0].properties
+    expect(sent).toHaveProperty('Title')
+    expect(sent).not.toHaveProperty('Status')
+    expect(sent).not.toHaveProperty('Line')
+  })
+
+  it('spots a Notion edit made in the same minute the form was opened', async () => {
+    const opened = versionOf(full as never)
+    const edited = { ...full, properties: { ...full.properties, Title: { id: 'title', type: 'title', title: [{ type: 'text', plain_text: 'Changed', text: { content: 'Changed' } }] } } }
+    client.pages.retrieve.mockResolvedValue(edited as never)
+    expect(await repo.updateItem(id, input(), opened)).toEqual({ ok: false, reason: 'conflict', message: expect.any(String) })
+    expect(client.pages.update).not.toHaveBeenCalled()
+  })
+
   it('updates properties only, never the page body', async () => {
-    expect(await repo.updateItem(id, input({ notes: 'ignored on edit' }), full.last_edited_time)).toEqual({ ok: true, id })
+    expect(await repo.updateItem(id, input({ notes: 'ignored on edit' }), versionOf(full as never))).toEqual({ ok: true, id })
     expect(client.pages.update).toHaveBeenCalledTimes(1)
     expect(client.pages.update).not.toHaveBeenCalledWith(expect.objectContaining({ children: expect.anything() }))
   })
 
   it('leaves images alone when nothing changed', async () => {
     const keys = repo.keysOf(full as never)
-    await repo.updateItem(id, input({ keepImageKeys: keys }), full.last_edited_time)
+    await repo.updateItem(id, input({ keepImageKeys: keys }), versionOf(full as never))
     const props = (client.pages.update.mock.calls[0] as unknown as [{ properties: Record<string, unknown> }])[0].properties
     expect(props).not.toHaveProperty('Images')
   })
 
   it('rebuilds images: kept first in order, then new uploads', async () => {
     const [front, side] = repo.keysOf(full as never)
-    await repo.updateItem(id, input({ keepImageKeys: [side, front], newUploadIds: ['u9'] }), full.last_edited_time)
+    await repo.updateItem(id, input({ keepImageKeys: [side, front], newUploadIds: ['u9'] }), versionOf(full as never))
     const props = (client.pages.update.mock.calls[0] as unknown as [{ properties: { Images: { files: unknown[] } } }])[0].properties
     expect(props.Images.files).toEqual([
       { name: 'side.jpg', type: 'external', external: { url: 'https://example.com/side.jpg' } },

@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react'
 import type { PlannerImage } from '@/lib/domain'
 import { downsizeImage } from '@/lib/images/resize'
+import { PlannerImage as Picture } from './PlannerImage'
 import styles from './ItemForm.module.css'
 
 type Entry =
@@ -67,8 +68,7 @@ export function ImageDropZone({ initial, onBusyChange }: { initial: PlannerImage
         onDrop={(e) => { e.preventDefault(); setOver(false); void addFiles(e.dataTransfer.files) }}
       >
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover.src} alt="" className={styles.coverImg} />
+          <Picture key={cover.id} image={cover} alt="" className={styles.coverImg} />
         ) : (
           <span className={styles.dropText}><span className={styles.plus}>+</span>Drop images here or click to upload<small>First image = cover on the timeline card</small></span>
         )}
@@ -77,8 +77,7 @@ export function ImageDropZone({ initial, onBusyChange }: { initial: PlannerImage
       <div className={styles.thumbs}>
         {entries.map((x, i) => (
           <div key={x.id} className={`${styles.thumb} ${x.kind === 'uploading' ? styles.thumbBusy : ''}`} title={i === 0 ? `${x.name} (cover)` : x.name}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={x.src} alt={x.name} />
+            <Picture image={x} alt={x.name} />
             <span className={styles.thumbActions}>
               <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${x.name} earlier`}>‹</button>
               <button type="button" onClick={() => remove(x.id)} aria-label={`Remove ${x.name}`}>×</button>

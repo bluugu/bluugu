@@ -59,3 +59,16 @@ export async function getPlannerData(): Promise<PlannerData> {
 export function invalidatePlanner(): void {
   revalidateTag(TAG, { expire: 0 })
 }
+
+export type ItemForEdit = { status: 'ok'; item: Item } | { status: 'missing' } | { status: 'unreachable' }
+
+/** One item read fresh for the edit form. A Notion outage becomes a state, never a thrown error. */
+export async function getItemForEdit(id: string): Promise<ItemForEdit> {
+  try {
+    const item = await getRepo().getItem(id)
+    return item ? { status: 'ok', item } : { status: 'missing' }
+  } catch (err) {
+    console.error('Planner: Notion read failed for item', err)
+    return { status: 'unreachable' }
+  }
+}
