@@ -41,7 +41,7 @@ The only user right now is the owner. Overlay (overlaywarehouse) is out of scope
 ## Approaches considered
 
 **A. Notion is the only copy, and the planner reads and writes it directly (chosen).**
-There is one source of truth, so there's nothing to keep in sync. Trade-offs: Notion's API is slow and rate-limited (about 3 requests a second), so reads are cached for about 60 seconds. Notion-hosted image URLs expire after about an hour, so images are mirrored to the planner's own storage.
+There is one source of truth, so there's nothing to keep in sync. Trade-offs: Notion's API is slow and rate-limited (about 3 requests a second), so reads are cached for about 60 seconds. Notion-hosted image URLs expire after about an hour, so images are mirrored to the planner's own private storage.
 
 **B. The planner has its own database and a sync job copies changes both ways.**
 Faster, and works when Notion is down. Rejected: two-way sync brings conflicts, duplicates and items coming back after being deleted, plus more to build and run.
@@ -60,6 +60,8 @@ The owner chose **A**.
 - The timeline slides sideways (one row of days), not a calendar grid.
 - Commission / collab items show progress, driven by Notion.
 - There is a New item page (wireframe page 03).
+- **Images are private for now.** No image of an unreleased item may sit at a public URL. Making released images public (for example on the owner's Cargo site) is a later step, outside v1.
+- **Hosting on Cloudflare.** The owner's public site runs on Cargo, a site builder that can't run this app's server side (private Notion access, Google sign-in). So the planner runs on Cloudflare, at a subdomain of the same domain.
 
 ## Notion data
 
@@ -127,20 +129,21 @@ Fields, as in the wireframe: Images (drop zone and thumbnails; the first is the 
 
 ## How it works (builder's calls unless noted)
 
-- **App:** Next.js (App Router, TypeScript), hosted on Vercel at **planner.bluugu.com**, which needs one DNS record added where the domain is managed.
+- **App:** Next.js (App Router, TypeScript), deployed to **Cloudflare Workers** (via the OpenNext Cloudflare adapter) at **planner.bluugu.com**. This needs one DNS record added wherever bluugu.com's DNS is managed, without disturbing the Cargo site on the main domain. The accounts (Cloudflare, Google Cloud for sign-in, the Notion integration) are the owner's, and the builder walks the owner through creating each one.
 - **Sign-in:** Auth.js with the Google provider. The allowlist is an environment variable, not stored in the repo. Every page and API route checks the session server-side, and anyone not on the list sees "No access".
 - **Notion access:** the official Notion SDK with a private integration token shared only with the Planner and Collections databases. Calls are server-side only, so the token never reaches the browser.
 - **Reads:** cached for about 60 seconds and cleared on any write the planner makes. The "Synced Xm ago" indicator shows the cache age, and there's a manual refresh.
 - **Writes:** these go straight to Notion. Notion rate limits are handled with retry and backoff. If Notion rejects a save, the form keeps the input and shows the error. Nothing is saved silently in only one place.
-- **Images:** uploads from the planner are stored on Vercel Blob, and the Blob URL is attached to the Notion Images property as an external file. Images added in Notion, which come back as expiring Notion URLs, are copied to Blob the first time they're seen and then served from Blob. The Blob key is derived from the Notion page and file so it's reused. A card never points at a Notion URL that has expired.
+- **Images (private):** uploads from the planner go into Notion's own storage through Notion's file upload API, so they're private and preview normally inside Notion. For display, the planner keeps a private mirror in a Cloudflare R2 bucket with no public access. Images (whether uploaded in the planner or added in Notion) are copied there the first time they're seen, keyed by Notion page and file so the copy is reused. The browser only ever loads images through a planner route that checks the sign-in. A card never points at a Notion URL that has expired, and no image is reachable without signing in.
 - **Conflicts:** last write wins. Before saving an edit, the planner checks the row's last-edited time in Notion. If the row changed since the form was opened, it warns the owner and offers to reload rather than overwrite.
 
 ## Constraints
 
 - Notion API rate limit (about 3 requests a second on average) and expiring file URLs.
+- Must run within Cloudflare Workers' limits (Node compatibility mode, request time and size limits). Image uploads must fit Notion's file upload size limits.
 - The owner edits Notion directly, so the planner must cope with blank or unexpected values, such as a row with no Type or Line. Those show in a neutral grey and never crash.
 - The owner prefers plain-language communication, and documentation written for someone with no context.
 
 ## Left to the builder
 
-The exact component structure, caching mechanism, Blob key scheme, how days load as you slide (window size), testing approach, and visual details within the wireframe.
+The exact component structure, caching mechanism, R2 key scheme, how days load as you slide (window size), testing approach, and visual details within the wireframe.
