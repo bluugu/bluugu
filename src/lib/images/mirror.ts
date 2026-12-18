@@ -16,8 +16,9 @@ export interface ImageBody { body: ReadableStream<Uint8Array> | Uint8Array; cont
 export async function ensureMirrored(pageId: string, key: string): Promise<ImageBody | null> {
   if (!ID_RE.test(pageId) || !ID_RE.test(key)) return null
   const pathname = `mirror/${pageId}/${key}`
+  const useStore = process.env.PLANNER_DATA !== 'fake' // sample data never touches the real store
 
-  try {
+  if (useStore) try {
     const hit = await get(pathname, { access: 'private' })
     if (hit && hit.statusCode === 200) return { body: hit.stream, contentType: hit.blob.contentType }
   } catch (err) {
@@ -30,7 +31,7 @@ export async function ensureMirrored(pageId: string, key: string): Promise<Image
   const downloaded = await download(file.url)
   if (!downloaded) return null
 
-  try {
+  if (useStore) try {
     await put(pathname, Buffer.from(downloaded.bytes), {
       access: 'private',
       contentType: downloaded.contentType,

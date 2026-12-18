@@ -51,6 +51,13 @@ describe('ensureMirrored', () => {
     freshFiles.mockResolvedValue([{ key: 'k1', url: 'https://x/a.jpg', name: 'a.jpg' }])
     expect((await ensureMirrored('p1', 'k1'))?.contentType).toBe('image/jpeg')
   })
+  it('skips the store with sample data', async () => {
+    vi.stubEnv('PLANNER_DATA', 'fake')
+    freshFiles.mockResolvedValue([{ key: 'sample-1', url: '/fixtures/sample-1.jpg', name: 'sample-1.jpg' }])
+    expect((await ensureMirrored('p1', 'sample-1'))?.contentType).toBe('image/jpeg')
+    expect(get).not.toHaveBeenCalled()
+    expect(put).not.toHaveBeenCalled()
+  })
   it('rejects odd ids', async () => {
     expect(await ensureMirrored('../etc', 'k1')).toBeNull()
     expect(await ensureMirrored('p1', 'k/../1')).toBeNull()
