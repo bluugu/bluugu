@@ -1,0 +1,146 @@
+# bluugu Planner — Design
+
+Date: 2026-12-18
+Status: draft for approval
+Wireframe: Figma file "Planner — Wireframe v1" (bluu team), pages 01 Timeline, 02 Lookbook, 03 New item.
+
+## Intent
+
+One private place to see, at a glance, what bluugu is dropping and when, across every line: content going out, products dropping, products in development, product pages going live, and commission / collab work with its progress. It has to work day to day, and the design can stay simple for now. The data must also live in Notion, so the owner can check or edit things from either place.
+
+The only user right now is the owner. Overlay (overlaywarehouse) is out of scope and will be a separate site later.
+
+## Goals
+
+- A timeline of days that slides sideways. Each item shows as a medium image card under its day. Several items on one day stack downwards and never overlap.
+- A side panel listing every collection, grouped by line, with its key dates and commission progress.
+- Line toggles in a bottom bar (bluugu, bluu, ()gu, INS, Commission & Collab, All). Any combination can be on.
+- A lookbook page showing the season's images large, grouped by line or by drop date.
+- A New item page, which is also the edit page, for adding or changing items with images.
+- Editing works in both places: a change in the planner shows in Notion right away, and a change in Notion shows in the planner within about a minute.
+- Commission / collab items show their stage and a progress bar.
+- Sign-in with Google, open only to listed accounts.
+
+## Non-goals (v1)
+
+- Overlay, or switching between accounts.
+- Month or week calendar grids.
+- Dragging cards to change their dates (dates are edited on the item page).
+- View-only roles, teams, or more than a handful of users.
+- Brand styling. v1 follows the greyscale wireframe; the owner styles it later.
+- Mobile layout beyond "usable". It's designed for a laptop screen.
+- Notifications or reminders.
+
+## Anti-goals (failure even if it "works")
+
+- The planner and Notion disagree about an item, or edits get lost or duplicated.
+- Cards showing broken or blank images.
+- Anyone outside the allowlist can see anything.
+- The owner's existing content plan pages (and the Idea / Why / To-do inside them) get damaged or lost.
+
+## Approaches considered
+
+**A. Notion is the only copy, and the planner reads and writes it directly (chosen).**
+There is one source of truth, so there's nothing to keep in sync. Trade-offs: Notion's API is slow and rate-limited (about 3 requests a second), so reads are cached for about 60 seconds. Notion-hosted image URLs expire after about an hour, so images are mirrored to the planner's own storage.
+
+**B. The planner has its own database and a sync job copies changes both ways.**
+Faster, and works when Notion is down. Rejected: two-way sync brings conflicts, duplicates and items coming back after being deleted, plus more to build and run.
+
+**C. A no-code stack (Zapier or Make plus a site builder).**
+Rejected: it can't do the sliding day strip, stacked image cards or the lookbook, and it costs money every month.
+
+The owner chose **A**.
+
+## Decisions made with the owner
+
+- Edit in both the planner and Notion, using approach A.
+- Use **one combined Notion database** for every item type, plus a small Collections database.
+- Sign in with **Google**. The allowlist starts with only the owner's bluugu Google account. Everyone on the allowlist can edit.
+- bluugu only. No account switch.
+- The timeline slides sideways (one row of days), not a calendar grid.
+- Commission / collab items show progress, driven by Notion.
+- There is a New item page (wireframe page 03).
+
+## Notion data
+
+### Planner database (the owner's existing "Content Plan" database, extended)
+
+Builder's call, flagged for the owner: rather than creating a new database and moving rows into it, the existing **Content Plan** database (in "bluugu contents") is extended and renamed **Planner**. Existing rows keep their page content (Idea / Why / To-do) untouched, because they never move. This meets the "one combined database" decision with no risk of losing content.
+
+The existing properties stay as they are: Title (title), Date (date, which supports a start → end range), Format (select: reel / carousel / still), Hook (text), Platform (select: instagram / tiktok / other), Posted (checkbox).
+
+Properties to add:
+
+| Property | Type | Values / notes |
+|---|---|---|
+| Line | select | bluugu, bluu, ()gu, INS, Commission & Collab |
+| Type | select | Content, Product drop, Product dev, Website live, Commission / Collab |
+| Status | select | Idea, In progress, Ready, Done / Live |
+| Collection | relation → Collections | optional |
+| Images | files & media | first file = card cover |
+| Link | url | optional |
+| Client | text | commission / collab only |
+| Stage | select | Brief, Concept, 3D / Sampling, Revisions, Final, Delivered |
+| Progress | formula | from Stage: index ÷ 6, shown as a percentage, so Notion shows the same number |
+
+One-time backfill: existing rows get Type = Content and Line = bluugu. Status is set from Posted (ticked → Done / Live, otherwise Idea). Posted is then left in place but the planner ignores it. The backfill is done by a script that first lists what it will change and only applies it once the owner says yes.
+
+Dates: **Date** holds a single day or a start → end range. For commissions, the due date is the range end (or the single date). Commission due dates are not stored separately.
+
+### Collections database (new, beside Planner)
+
+| Property | Type |
+|---|---|
+| Name | title |
+| Line | select (same options as Planner) |
+| Season | select (e.g. SS27) |
+| Cover | files & media |
+| Items | relation ← Planner.Collection |
+
+## The planner
+
+### 01 · Timeline (home)
+
+- **Top bar:** "bluugu — Planner", month label with ‹ › (slides the strip by a week), Today button, a "Synced with Notion · Xm ago" indicator, and "+ New item".
+- **Day strip:** one column per day, each a fixed width (about 164px), sliding sideways with arrows, trackpad, drag or scroll. It opens with today in view and loads more days as you slide, both into the past and the future. The column header shows the weekday and date, and today is highlighted. Cards stack downwards inside each day, and a day column scrolls vertically if its cards overflow.
+- **Which day a card sits on:** the item's start date. If the item has a range, the card also shows "→ 26 Dec". Commission / Collab items sit on their due date (the range end) so you see when they're due.
+- **Card:** cover image (or a grey placeholder), a type tag in the type's colour, title, and line. Commission / Collab cards add the stage, a percentage and a progress bar. Clicking a card opens it on the item page.
+- **Type colours:** Content blue, Product drop black, Product dev orange, Website live green, Commission / Collab purple. A legend sits above the strip.
+- **Side panel:** collections grouped by line, each with its cover, name and key dates. The key dates are the earliest Content date, the Website live date and the Product drop date among its items. Commission items show their progress bar here too. Clicking a collection slides the strip to its earliest upcoming date. A season picker (e.g. SS27) filters the panel.
+- **Bottom bar:** line toggles (All plus the five lines, any combination on), "Page 1 / 2", and "Lookbook →". The toggle state is kept in the URL so a reload keeps it.
+
+### 02 · Lookbook
+
+- Season title, piece count, date span, and Group by: Line / Drop date.
+- Large 3:4 image tiles, 4 per row, captioned with the name and status.
+- Builder's call, flagged for the owner: it shows **Product drop and Product dev items** in the season's collections, so the products themselves, not content posts. Each tile uses the item's cover.
+- The bottom bar has the same line toggles, plus "← Timeline".
+
+### 03 · New item / Edit item
+
+Fields, as in the wireframe: Images (drop zone and thumbnails; the first is the cover), Title, Line, Type, Date (single or start → end), Collection (pick one or "+ New collection"), Status, Link, and Notes.
+- When Type = Content, the Format, Hook and Platform fields appear.
+- When Type = Commission / Collab, a box appears with Client, Due date and a Stage stepper. The progress shown comes from Stage.
+- "Notes" is written as the first paragraph of the Notion page body on create. When editing, existing page content is never overwritten.
+- Saving creates or updates the Notion row straight away, and the planner's cache for it is cleared.
+- Delete moves the item to Notion's trash, after a confirmation.
+
+## How it works (builder's calls unless noted)
+
+- **App:** Next.js (App Router, TypeScript), hosted on Vercel at **planner.bluugu.com**, which needs one DNS record added where the domain is managed.
+- **Sign-in:** Auth.js with the Google provider. The allowlist is an environment variable, not stored in the repo. Every page and API route checks the session server-side, and anyone not on the list sees "No access".
+- **Notion access:** the official Notion SDK with a private integration token shared only with the Planner and Collections databases. Calls are server-side only, so the token never reaches the browser.
+- **Reads:** cached for about 60 seconds and cleared on any write the planner makes. The "Synced Xm ago" indicator shows the cache age, and there's a manual refresh.
+- **Writes:** these go straight to Notion. Notion rate limits are handled with retry and backoff. If Notion rejects a save, the form keeps the input and shows the error. Nothing is saved silently in only one place.
+- **Images:** uploads from the planner are stored on Vercel Blob, and the Blob URL is attached to the Notion Images property as an external file. Images added in Notion, which come back as expiring Notion URLs, are copied to Blob the first time they're seen and then served from Blob. The Blob key is derived from the Notion page and file so it's reused. A card never points at a Notion URL that has expired.
+- **Conflicts:** last write wins. Before saving an edit, the planner checks the row's last-edited time in Notion. If the row changed since the form was opened, it warns the owner and offers to reload rather than overwrite.
+
+## Constraints
+
+- Notion API rate limit (about 3 requests a second on average) and expiring file URLs.
+- The owner edits Notion directly, so the planner must cope with blank or unexpected values, such as a row with no Type or Line. Those show in a neutral grey and never crash.
+- The owner prefers plain-language communication, and documentation written for someone with no context.
+
+## Left to the builder
+
+The exact component structure, caching mechanism, Blob key scheme, how days load as you slide (window size), testing approach, and visual details within the wireframe.
