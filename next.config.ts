@@ -1,9 +1,10 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
+// Every page is private and per-request (sign-in check), so the app uses classic
+// dynamic rendering with a 60s data cache rather than Cache Components.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-};
+  poweredByHeader: false,
+  images: { unoptimized: true },
+}
 
-export default nextConfig;
+export default nextConfig
