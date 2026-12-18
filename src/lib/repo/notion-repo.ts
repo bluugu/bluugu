@@ -9,7 +9,7 @@ export type NotionLike = Pick<Client, 'dataSources' | 'pages' | 'fileUploads'>
 
 export function notionClientFromEnv(): NotionLike {
   // Retries are handled by withRetry, so the SDK's own are switched off.
-  return new Client({ auth: process.env.NOTION_TOKEN, maxRetries: 0 })
+  return new Client({ auth: process.env.NOTION_TOKEN, retry: false })
 }
 
 type FileEntry =
