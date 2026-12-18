@@ -14,8 +14,8 @@ The only user right now is the owner. Overlay (overlaywarehouse) is out of scope
 
 - A timeline of days that slides sideways. Each item shows as a medium image card under its day. Several items on one day stack downwards and never overlap.
 - A side panel listing every collection, grouped by line, with its key dates and commission progress.
-- Line toggles in a bottom bar (bluugu, bluu, ()gu, INS, Commission & Collab, All). Any combination can be on.
-- A lookbook page showing the season's images large, grouped by line or by drop date.
+- Small line toggles at the top of the side panel (All, bluugu, bluu, ()gu, INS, Commission & Collab). Any combination can be on.
+- A **Season images** view (the lookbook) showing the season's images large, grouped by line or by drop date. You switch between it and the timeline with one icon button; it isn't a separate numbered page.
 - A New item page, which is also the edit page, for adding or changing items with images.
 - Editing works in both places: a change in the planner shows in Notion right away, and a change in Notion shows in the planner within about a minute.
 - Commission / collab items show their stage and a progress bar.
@@ -117,20 +117,20 @@ The "ORR × bluugu — Project Plan" Notion page is a normal page, not a databas
 
 ### 01 · Timeline (home)
 
-- **Top bar:** "bluugu — Planner", month label with ‹ › (slides the strip by a week), Today button, a "Synced with Notion · Xm ago" indicator, and "+ New item".
+- **Top bar:** the owner's bluugu logo (top-left), month label with ‹ › (slides the strip by a week), Today button, and a "Synced with Notion · Xm ago" indicator.
 - **Day strip:** one column per day, each a fixed width (about 164px), sliding sideways with arrows, trackpad, drag or scroll. It opens with today in view and loads more days as you slide, both into the past and the future. The column header shows the weekday and date, and today is highlighted. Cards stack downwards inside each day, and a day column scrolls vertically if its cards overflow.
 - **Which day a card sits on:** the item's start date. If the item has a range, the card also shows "→ 26 Dec". Commission / Collab items sit on their due date (the range end) so you see when they're due.
 - **Card:** cover image (or a grey placeholder), a type tag in the type's colour, title, and line. Commission / Collab cards add the stage, a percentage and a progress bar. Clicking a card opens it on the item page.
 - **Type colours:** Content blue, Product drop black, Product dev orange, Website live green, Commission / Collab purple. A legend sits above the strip.
-- **Side panel:** collections grouped by line, each with its cover, name and key dates. The key dates are the earliest Content date, the Website live date and the Product drop date among its items. Commission items show their progress bar here too. Clicking a collection slides the strip to its earliest upcoming date. A season picker (e.g. SS27) filters the panel.
-- **Bottom bar:** line toggles (All plus the five lines, any combination on), "Page 1 / 2" (only shows which of the two main pages you're on, Timeline or Lookbook; it isn't pagination), and "Lookbook →". The toggle state is kept in the URL so a reload keeps it.
+- **Side panel (about 210px wide):** from top to bottom: small line toggles, collections, then "+ New item" and the Season images icon toggle pinned at the bottom-left. Collections are grouped by line, each with its cover, name and key dates. The key dates are the earliest Content date, the Website live date and the Product drop date among its items. Commission items show their progress bar here too. Clicking a collection slides the strip to its earliest upcoming date. A season picker (e.g. SS27) filters the panel.
+- **No bottom bar.** The line toggles, New item and Season images all live in the side panel.
 
-### 02 · Lookbook
+### 02 · Season images (lookbook)
 
 - Season title, piece count, date span, and Group by: Line / Drop date.
 - Large 3:4 image tiles, 4 per row, captioned with the name and status.
 - Builder's call, flagged for the owner: it shows **Product drop and Product dev items** in the season's collections, so the products themselves, not content posts. Each tile uses the item's cover.
-- The bottom bar has the same line toggles, plus "← Timeline".
+- The same side panel stays in place. The Season images toggle shows as active, and pressing it goes back to the timeline.
 
 ### 03 · New item / Edit item
 
