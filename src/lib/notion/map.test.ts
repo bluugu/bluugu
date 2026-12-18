@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import type { PageObjectResponse } from '@notionhq/client'
 import fixtures from './__fixtures__/pages.json'

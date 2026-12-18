@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import fixtures from '../notion/__fixtures__/pages.json'
 import { NotionRepo, type NotionLike } from './notion-repo'
