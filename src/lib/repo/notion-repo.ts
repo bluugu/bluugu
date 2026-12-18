@@ -126,7 +126,8 @@ export class NotionRepo implements PlannerRepo {
     return out
   }
 
-  private async importUrl(url: string, name: string): Promise<string> {
+  /** Copy a file into Notion from a URL (used for kept images and the ORR import). */
+  async importUrl(url: string, name: string): Promise<string> {
     const created = await this.call(() =>
       this.client.fileUploads.create({ mode: 'external_url', external_url: url, filename: name }),
     )
