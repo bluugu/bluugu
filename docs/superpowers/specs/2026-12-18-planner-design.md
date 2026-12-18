@@ -61,6 +61,7 @@ The owner chose **A**.
 - Commission / collab items show progress, driven by Notion.
 - There is a New item page (wireframe page 03).
 - **Images are private for now.** No image of an unreleased item may sit at a public URL. Making released images public (for example on the owner's Cargo site) is a later step, outside v1.
+- **The ORR × bluugu project comes into the planner** (see "Bringing in the ORR × bluugu project").
 - **Hosting on Cloudflare.** The owner's public site runs on Cargo, a site builder that can't run this app's server side (private Notion access, Google sign-in). So the planner runs on Cloudflare, at a subdomain of the same domain.
 
 ## Notion data
@@ -89,6 +90,18 @@ One-time backfill: existing rows get Type = Content and Line = bluugu. Status is
 
 Dates: **Date** holds a single day or a start → end range. For commissions, the due date is the range end (or the single date). Commission due dates are not stored separately.
 
+### Bringing in the ORR × bluugu project (owner's decision: bring it in)
+
+The "ORR × bluugu — Project Plan" Notion page is a normal page, not a database. Its schedule is a table (Date / Milestone / Owner), and it also holds reference images, open items and a decisions log. A one-time import script turns it into planner data:
+
+- **One collection:** "ORR × bluugu — Disney / Mickey", with Line = Commission & Collab, Season = the launch season, and Cover = the first footwear reference image.
+- **One Commission / Collab item** for the collab as a whole. Client = ORR, Date = the start through to launch (Mar wk 2 2027), Stage set to where it stands today (3D / Sampling), and Images = the reference images. It carries the progress bar.
+- **One item per schedule milestone (11 rows):** Line = Commission & Collab, in the ORR collection. Type is Product dev for development and sampling steps, Product drop for "Launch", and Commission / Collab for the approval and admin steps. Owner goes into the item's notes.
+- **Vague dates become real dates:** "w/c 7 Dec" becomes the range 7–11 Dec, "~14–28 Dec" becomes 14–28 Dec, "Late Dec" becomes 28 Dec, "Early Jan" becomes 5 Jan, "Mid Jan" becomes 15 Jan, and "Mar wk 2" becomes 8–12 Mar 2027. 6 Feb (Chinese New Year shutdown) becomes a range of 6–20 Feb.
+- **Not imported:** the open items table and the decisions log (they have no images and are tasks, not dates), and the Direction / Technical text. These stay on the ORR page, and the collection links to it.
+- **Safety:** like the backfill, the script first lists every item and date it would create and only writes once the owner says yes. It never edits the ORR page.
+- **Afterwards, so dates live in one place:** once imported, the planner rows hold the dates. With the owner's OK at import time, the schedule table on the ORR page is swapped for a linked view of those planner rows. Until then the table is left alone, but it no longer drives the planner.
+
 ### Collections database (new, beside Planner)
 
 | Property | Type |
@@ -97,6 +110,7 @@ Dates: **Date** holds a single day or a start → end range. For commissions, th
 | Line | select (same options as Planner) |
 | Season | select (e.g. SS27) |
 | Cover | files & media |
+| Link | url (optional, e.g. the ORR project page) |
 | Items | relation ← Planner.Collection |
 
 ## The planner
