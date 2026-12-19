@@ -15,15 +15,15 @@ There are five steps. You'll do them in your own accounts, and I'll walk you thr
 ### 1. Connect Notion
 
 1. Go to **notion.so/profile/integrations** → **New integration**. Name it **bluugu Planner**, pick the bluugu workspace, and choose **Internal**.
-2. Open the **bluugu contents** page in Notion → **•••** → **Connections** → add **bluugu Planner**. This gives the planner access to that page and the databases inside it, and nothing else.
-3. Copy the integration's **secret**. Don't paste it into a chat. It goes only into the secure form I'll show you, and later into Vercel's settings (step 4).
+2. Open the **bluugu brand planner** page (under Bluugu's tasks/notes) → **•••** → **Connections** → add **bluugu Planner**. This gives the planner access to that page and its two databases, and nothing else.
+3. Copy the integration's **secret**. Don't paste it into a chat. It goes only into Vercel's settings (step 4).
 
-Then I run two checks that only print what they would change:
+The **bluugu brand planner** page and its two databases already exist:
 
-- **Setup**: adds the planner's fields (Line, Type, Status, Collection, Images, Link, Client, Stage, Progress) to your Content Plan database, renames it **Planner**, and creates a **Collections** database next to it.
-- **Fill in blanks**: on your existing rows, fills only empty fields (Type = Content, Line = bluugu, Status from "Posted").
+- **Planner**: one row per item (Title, Date, Line, Type, Status, Collection, Images, Link, Client, Stage, Progress, Format, Platform, Hook).
+- **Collections**: one row per collection (Name, Line, Season, Cover, Link). Its **Items** column shows the linked Planner rows.
 
-Nothing changes until you've seen the list and said yes. Your page bodies (Idea / Why / To-do) are never touched. The same goes for the ORR × bluugu schedule: I show you the 12 items first, and the ORR page itself is only read, never edited.
+Your other Notion pages, including Content Plan and the ORR × bluugu page, are not connected and are never touched.
 
 ### 2. Google sign-in
 
@@ -50,8 +50,8 @@ In the Vercel project: **Settings → Environment Variables**. Add these:
 | `AUTH_GOOGLE_ID` | Client ID from step 2 |
 | `AUTH_GOOGLE_SECRET` | Client secret from step 2 |
 | `NOTION_TOKEN` | The integration secret from step 1 |
-| `NOTION_PLANNER_DS_ID` | Printed by the setup check in step 1 |
-| `NOTION_COLLECTIONS_DS_ID` | Printed by the setup check in step 1 |
+| `NOTION_PLANNER_DS_ID` | `43b3fcd9-5e9f-813e-9b42-000be7e8afca` (the Planner database) |
+| `NOTION_COLLECTIONS_DS_ID` | `43b3fcd9-5e9f-81e4-bc9a-000beb5e2cff` (the Collections database) |
 | `PLANNER_DATA` | `notion` |
 | `BLOB_READ_WRITE_TOKEN` | Added for you when you connect the Blob store |
 
@@ -82,7 +82,7 @@ npm run test:tz                   # unit tests in two far-apart time zones
 npm run test:e2e -- --trace off   # browser click-through on sample data
 ```
 
-The Notion scripts (dry run by default; `--apply` writes):
+Older Notion scripts, written for adapting the Content Plan database. They're not needed now that the bluugu brand planner page has its own databases (dry run by default; `--apply` writes):
 
 ```bash
 npx tsx scripts/notion-setup.ts
