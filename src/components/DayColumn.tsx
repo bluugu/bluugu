@@ -6,11 +6,10 @@ import { ItemCard } from './ItemCard'
 import { PeriodLabels, periodBackground } from './PeriodLabels'
 import styles from './DayStrip.module.css'
 
-export function DayColumn({ day, items, today, zoom = 1, periods = [], labels = [], lanes = 0 }: {
+export function DayColumn({ day, items, today, periods = [], labels = [], lanes = 0 }: {
   day: string
   items: Item[]
   today: boolean
-  zoom?: number
   /** Event periods covering this day (tinted background). */
   periods?: Period[]
   /** Periods whose name is shown in this column. */
@@ -18,7 +17,7 @@ export function DayColumn({ day, items, today, zoom = 1, periods = [], labels = 
   /** Lanes reserved for period names across the whole strip. */
   lanes?: number
 }) {
-  const style: CSSProperties = { zoom, backgroundImage: periodBackground(periods.map((p) => periodTint(p.item.type))) }
+  const style: CSSProperties = { backgroundImage: periodBackground(periods.map((p) => periodTint(p.item))) }
   return (
     <section
       className={`${styles.col} ${today ? styles.today : ''}`}

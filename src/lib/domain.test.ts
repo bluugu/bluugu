@@ -37,3 +37,17 @@ describe('stageStep', () => {
     expect(stageStep('Delivered')).toBe(6)
   })
 })
+
+describe('event colours', () => {
+  it('offers 8 distinct colours, pink first', async () => {
+    const { EVENT_COLOURS, eventColourHex } = await import('./domain')
+    expect(EVENT_COLOURS).toEqual(['Pink', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Grey'])
+    expect(new Set(EVENT_COLOURS.map(eventColourHex)).size).toBe(8)
+  })
+  it('tints a period in its chosen colour, or Event pink when none is chosen', async () => {
+    const { periodColour, periodTint, eventColourHex } = await import('./domain')
+    expect(periodColour({ type: 'Event', colour: 'Blue' })).toBe(eventColourHex('Blue'))
+    expect(periodColour({ type: 'Event', colour: null })).toBe(eventColourHex('Pink'))
+    expect(periodTint({ type: 'Event', colour: 'Green' })).toBe(`${eventColourHex('Green')}1F`)
+  })
+})

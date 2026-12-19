@@ -4,7 +4,7 @@
 .strip { cursor: grab; }
 .strip[data-dragging] { cursor: grabbing; user-select: none; }
 .strip[data-dragging] a { cursor: grabbing; }
-.col { flex: 0 0 164px; width: 164px; border-right: 1px solid #ececec; display: flex; flex-direction: column; min-height: 0; background-color: #fafafa; }
+.col { zoom: var(--zoom, 1); flex: 0 0 164px; width: 164px; border-right: 1px solid #ececec; display: flex; flex-direction: column; min-height: 0; background-color: #fafafa; }
 .today { background-color: #f1f4fa; }
 .head { display: flex; align-items: baseline; gap: 6px; padding: 12px 16px 10px; position: sticky; top: 0; }
 .wd { font-size: 10.5px; color: #8a8a8a; letter-spacing: 0.04em; }

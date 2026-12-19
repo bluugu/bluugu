@@ -20,6 +20,7 @@ export function item(over: Partial<Item> = {}): Item {
     format: null,
     hook: null,
     platform: null,
+    colour: null,
     lastEdited: '2026-12-01T00:00:00.000Z',
     ...over,
   }

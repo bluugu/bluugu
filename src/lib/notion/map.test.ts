@@ -82,3 +82,22 @@ describe('itemToInput', () => {
     expect(Object.keys(changedProperties({ ...input, start: '2027-01-05', end: null }, before))).toEqual(['Date'])
   })
 })
+
+describe('event colour in Notion', () => {
+  const withColour = (name: string | null) => {
+    const p = structuredClone(page('fullRow')) as unknown as { properties: Record<string, unknown> }
+    p.properties.Colour = { id: 'col', type: 'select', select: name ? { id: 'x', name, color: 'blue' } : null }
+    return p as unknown as PageObjectResponse
+  }
+  it('reads the Colour select, ignoring names it does not know', () => {
+    expect(pageToItem(withColour('Blue')).colour).toBe('Blue')
+    expect(pageToItem(withColour('Teal')).colour).toBeNull()
+    expect(pageToItem(page('fullRow')).colour).toBeNull()
+  })
+  it('writes Colour, and only when it changed', () => {
+    expect(itemInputToProperties({ ...emptyInput(), title: 'x', colour: 'Purple' }).Colour).toEqual({ select: { name: 'Purple' } })
+    const before = pageToItem(withColour('Blue'))
+    expect(changedProperties(itemToInput(before), before)).toEqual({})
+    expect(Object.keys(changedProperties({ ...itemToInput(before), colour: 'Red' }, before))).toEqual(['Colour'])
+  })
+})

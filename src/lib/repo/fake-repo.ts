@@ -24,7 +24,7 @@ export class FakeRepo implements PlannerRepo {
       id, title: input.title, line: input.line, type: input.type, status: input.status,
       start: input.start, end: input.start ? input.end : null, collectionId: input.collectionId,
       images: [...kept, ...added], link: input.link, client: input.client, stage: input.stage,
-      format: input.format, hook: input.hook, platform: input.platform, lastEdited: stamp(),
+      format: input.format, hook: input.hook, platform: input.platform, colour: input.colour, lastEdited: stamp(),
     }
   }
 

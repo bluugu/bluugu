@@ -32,7 +32,7 @@ export function MonthStrip({ items: given, month }: { items: Item[]; month: stri
       <div ref={scroller} className={styles.strip} aria-label="Month">
         {days.map((d) => {
           const covering = periodsOn(periods, d)
-          const style: CSSProperties = { zoom: zoomState.zoom, backgroundImage: periodBackground(covering.map((p) => periodTint(p.item.type))) }
+          const style: CSSProperties = { backgroundImage: periodBackground(covering.map((p) => periodTint(p.item))) }
           return (
             <section key={d} className={`${styles.col} ${d === today ? styles.today : ''}`} style={style} data-testid={`mday-${d}`} data-day={d} data-periods={covering.length || undefined} aria-label={d}>
               <header className={styles.head}>

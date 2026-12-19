@@ -31,7 +31,7 @@ describe('formToInput', () => {
     expect(r).toEqual({ ok: true, input: {
       title: 'Teaser', line: '()gu', type: 'Content', status: 'Ready', start: '2026-12-18', end: null,
       collectionId: 'c1', link: 'https://bluugu.com', client: null, stage: null, format: 'reel', hook: 'Wait', platform: 'instagram',
-      notes: 'Owner: me', newUploadIds: ['u1', 'u2'], keepImageKeys: ['k1'],
+      notes: 'Owner: me', newUploadIds: ['u1', 'u2'], keepImageKeys: ['k1'], colour: null,
     } })
   })
   it('rejects a malformed date', () => {
@@ -55,5 +55,15 @@ describe('setDueDate', () => {
   it('reads the due date', () => {
     expect(dueDateOf({ start: '2026-12-01', end: '2026-12-17' })).toBe('2026-12-17')
     expect(dueDateOf({ start: '2026-12-01', end: null })).toBe('2026-12-01')
+  })
+})
+
+describe('event colour', () => {
+  it('keeps the chosen colour for events', () => {
+    expect(formToInput(fd({ title: 'Trip', type: 'Event', colour: 'Blue' }))).toMatchObject({ ok: true, input: { colour: 'Blue' } })
+  })
+  it('drops a colour on other types, and unknown colours', () => {
+    expect(formToInput(fd({ title: 'x', type: 'Content', colour: 'Blue' }))).toMatchObject({ ok: true, input: { colour: null } })
+    expect(formToInput(fd({ title: 'x', type: 'Event', colour: 'Teal' }))).toMatchObject({ ok: true, input: { colour: null } })
   })
 })

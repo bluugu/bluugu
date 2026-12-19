@@ -20,7 +20,7 @@ There are five steps. You'll do them in your own accounts, and I'll walk you thr
 
 The **bluugu brand planner** page and its two databases already exist:
 
-- **Planner**: one row per item (Title, Date, Line, Type, Status, Collection, Images, Link, Client, Stage, Progress, Format, Platform, Hook).
+- **Planner**: one row per item (Title, Date, Line, Type, Status, Collection, Images, Link, Client, Stage, Progress, Format, Platform, Hook, Colour — events only: the colour of their band on the timeline).
 - **Collections**: one row per collection (Name, Line, Season, Cover, Link). Its **Items** column shows the linked Planner rows.
 
 Your other Notion pages, including Content Plan and the ORR × bluugu page, are not connected and are never touched.

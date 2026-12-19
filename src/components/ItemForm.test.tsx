@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { navMock } from './test-utils'
 vi.mock('next/navigation', () => navMock())
@@ -64,5 +64,25 @@ describe('ItemForm', () => {
     const due = screen.getByLabelText('Due date')
     fireEvent.change(due, { target: { value: '2026-12-17' } })
     expect(screen.getByLabelText('End date')).toHaveValue('2026-12-17')
+  })
+})
+
+describe('event colour', () => {
+  it('shows 8 colours only for events, pink chosen by default', async () => {
+    render(<ItemForm collections={[]} />)
+    expect(screen.queryByRole('radio', { name: 'Blue' })).toBeNull()
+    await userEvent.click(screen.getByRole('radio', { name: 'Event' }))
+    const group = screen.getByRole('group', { name: /Colour/ })
+    expect(within(group).getAllByRole('radio')).toHaveLength(8)
+    expect(within(group).getByRole('radio', { name: 'Pink' })).toBeChecked()
+  })
+  it('saves the chosen colour', async () => {
+    saveItem.mockResolvedValue(null)
+    render(<ItemForm collections={[]} item={item({ id: 'trip', title: 'China trip', type: 'Event', colour: 'Green' })} />)
+    expect(screen.getByRole('radio', { name: 'Green' })).toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: 'Blue' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save item' }))
+    await waitFor(() => expect(saveItem).toHaveBeenCalled())
+    expect((saveItem.mock.calls[0][1] as FormData).get('colour')).toBe('Blue')
   })
 })

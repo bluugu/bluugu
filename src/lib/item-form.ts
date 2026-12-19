@@ -1,4 +1,4 @@
-import { LINES, STAGES, STATUSES, TYPES, isOneOf } from './domain'
+import { EVENT_COLOURS, LINES, STAGES, STATUSES, TYPES, isOneOf } from './domain'
 import { isDateString } from './dates'
 import type { ItemInput } from './notion/map'
 
@@ -45,6 +45,7 @@ export function formToInput(fd: FormData): FormResult {
       hook: text(fd, 'hook'),
       platform: text(fd, 'platform'),
       notes: text(fd, 'notes'),
+      colour: text(fd, 'type') === 'Event' && isOneOf(EVENT_COLOURS, text(fd, 'colour')) ? (text(fd, 'colour') as ItemInput['colour']) : null,
       newUploadIds: list(fd, 'newUploadIds'),
       keepImageKeys: list(fd, 'keepImageKeys'),
     },

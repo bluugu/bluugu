@@ -30,16 +30,15 @@ export function DayStrip({ items: given, anchor }: { items: Item[]; anchor: stri
   const scroller = useRef<HTMLDivElement>(null)
   useDragScroll(scroller, { onDropItem: drop })
   const zoomState = useZoom(scroller)
-  const { zoom } = zoomState
-  const col = COL * zoom
-  const shownZoom = useRef(zoom)
+  /** A day column's width right now (zoom changes it frame by frame, outside React). */
+  const colWidth = () => COL * zoomState.live.current
   const pendingShift = useRef(0)
   const centred = useRef(false)
   const { setLabel } = useStripLabel()
 
   const labelFor = (el: HTMLDivElement) => {
     if (days.length === 0) return
-    const i = Math.min(days.length - 1, Math.max(0, Math.floor(el.scrollLeft / col)))
+    const i = Math.min(days.length - 1, Math.max(0, Math.floor(el.scrollLeft / colWidth())))
     setLabel(monthLabel(days[i]))
   }
 
@@ -49,25 +48,22 @@ export function DayStrip({ items: given, anchor }: { items: Item[]; anchor: stri
     if (!centred.current && centre) {
       // Open with the anchor day as the 4th column, as in the wireframe.
       const i = days.indexOf(centre)
-      el.scrollLeft = Math.max(0, (i - 3) * col)
+      el.scrollLeft = Math.max(0, (i - 3) * colWidth())
       centred.current = true
-    } else if (shownZoom.current !== zoom) {
-      // Zoomed: keep the same first day on screen.
-      el.scrollLeft = (el.scrollLeft / (COL * shownZoom.current)) * col
     } else if (pendingShift.current) {
       // Days were added on the left: keep the view still.
       el.scrollLeft += pendingShift.current
       pendingShift.current = 0
     }
-    shownZoom.current = zoom
     labelFor(el)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [days, centre, zoom])
+  }, [days, centre])
 
   const onScroll = () => {
     const el = scroller.current
     if (!el) return
     labelFor(el)
+    const col = colWidth()
     if (el.scrollLeft < EDGE * col && !pendingShift.current) {
       pendingShift.current = SPAN * col
       setExtra((e) => ({ ...e, past: e.past + SPAN }))
@@ -76,7 +72,7 @@ export function DayStrip({ items: given, anchor }: { items: Item[]; anchor: stri
     }
   }
 
-  const slide = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * col * 7, behavior: 'smooth' })
+  const slide = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * colWidth() * 7, behavior: 'smooth' })
 
   return (
     <div className={styles.frame}>
@@ -88,7 +84,6 @@ export function DayStrip({ items: given, anchor }: { items: Item[]; anchor: stri
             day={d}
             items={byDay.get(d) ?? []}
             today={d === today}
-            zoom={zoom}
             periods={periodsOn(periods, d)}
             labels={periodLabelsOn(periods, d, days[0])}
             lanes={lanes}

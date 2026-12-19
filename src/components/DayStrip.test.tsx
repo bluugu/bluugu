@@ -8,6 +8,7 @@ import { DayStrip } from './DayStrip'
 import { item } from '@/lib/test-helpers'
 
 const column = (d: string) => screen.getByTestId(`day-${d}`)
+const hexToRgb = (h: string) => `rgba(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)}`
 
 describe('DayStrip', () => {
   it('stacks a day’s cards in its column', () => {
@@ -61,16 +62,51 @@ describe('DayStrip', () => {
     card.dispatchEvent(click)
     expect(click.defaultPrevented).toBe(false)
   })
-  it('zooms with the buttons and with ctrl + scroll', () => {
-    render(<DayStrip items={[]} anchor="2026-12-18" />)
-    expect(column('2026-12-18')).toHaveStyle({ zoom: '1' })
-    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
-    expect(column('2026-12-18')).toHaveStyle({ zoom: '1.25' })
-    fireEvent.wheel(screen.getByLabelText('Days'), { ctrlKey: true, deltaY: 100 })
-    fireEvent.wheel(screen.getByLabelText('Days'), { ctrlKey: true, deltaY: 100 })
-    expect(column('2026-12-18')).toHaveStyle({ zoom: '0.75' })
-    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
-    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+  it('tints an event in its chosen colour', async () => {
+    const { eventColourHex } = await import('@/lib/domain')
+    render(<DayStrip items={[item({ id: 'trip', type: 'Event', title: 'China trip', start: '2026-12-14', end: '2026-12-16', colour: 'Blue' })]} anchor="2026-12-18" />)
+    expect(column('2026-12-15').style.backgroundImage).toContain(hexToRgb(eventColourHex('Blue')))
+    expect(screen.getByRole('link', { name: /China trip/ })).toHaveStyle({ color: eventColourHex('Blue') })
+  })
+
+  describe('smooth zoom', () => {
+    const strip = () => screen.getByLabelText('Days', { exact: true })
+    const zoomOf = () => Number(strip().style.getPropertyValue('--zoom'))
+    it('glides to the next level with the buttons', async () => {
+      render(<DayStrip items={[]} anchor="2026-12-18" />)
+      expect(zoomOf()).toBe(1)
+      fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+      await waitFor(() => expect(zoomOf()).toBe(1.25))
+      expect(screen.getByText('125%')).toBeInTheDocument()
+    })
+    it('moves through in-between sizes on the way (not one jump)', async () => {
+      render(<DayStrip items={[]} anchor="2026-12-18" />)
+      const seen = new Set<number>()
+      const watch = new MutationObserver(() => seen.add(zoomOf()))
+      watch.observe(strip(), { attributes: true, attributeFilter: ['style'] })
+      fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+      await waitFor(() => expect(zoomOf()).toBe(1.25))
+      watch.disconnect()
+      expect([...seen].filter((z) => z > 1 && z < 1.25).length).toBeGreaterThan(2)
+    })
+    it('ctrl + scroll zooms around the pointer, keeping that spot still', async () => {
+      render(<DayStrip items={[]} anchor="2026-12-18" />)
+      let left = 1000
+      Object.defineProperty(strip(), 'scrollLeft', { configurable: true, get: () => left, set: (v: number) => { left = v } })
+      fireEvent.wheel(strip(), { ctrlKey: true, deltaY: 100, clientX: 200 })
+      await waitFor(() => expect(screen.queryByText('100%')).toBeNull())
+      await new Promise((r) => setTimeout(r, 600))
+      const z = zoomOf()
+      expect(z).toBeLessThan(1)
+      expect(z).toBeGreaterThanOrEqual(0.5)
+      expect(left).toBeCloseTo((1000 + 200) * z - 200, 0)
+    })
+    it('stops at the smallest size', async () => {
+      render(<DayStrip items={[]} anchor="2026-12-18" />)
+      for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
+      await waitFor(() => expect(zoomOf()).toBe(0.5))
+      expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+    })
   })
 
   describe('press and hold to move a card', () => {

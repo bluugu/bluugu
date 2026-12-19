@@ -14,7 +14,7 @@ function it(id: string, o: Partial<Item>, imgs: number[] = []): Item {
   return {
     id, title: 'Untitled', line: null, type: null, status: null, start: null, end: null, collectionId: null,
     images: imgs.map((n) => fixtureImage(id, n)), link: null, client: null, stage: null,
-    format: null, hook: null, platform: null, lastEdited: EDITED, ...o,
+    format: null, hook: null, platform: null, colour: null, lastEdited: EDITED, ...o,
   }
 }
 

@@ -63,3 +63,13 @@ legend.label + .chips { margin-top: 10px; }
 .secondary { background: #fff; color: #111; border-color: #d2d2d2; }
 .danger { background: #fff; color: #c23a3a; border-color: #e7b4b4; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Event colour: round swatches; the chosen one gets a ring. */
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+legend.label + .swatches { margin-top: 10px; }
+.swatch { position: relative; width: 30px; height: 30px; cursor: pointer; }
+.swatch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.swatch span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); transition: transform 120ms ease, box-shadow 120ms ease; }
+.swatch:hover span { transform: scale(1.08); }
+.swatch input:checked + span { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--swatch); }
+.swatch input:focus-visible + span { outline: 2px solid #111; outline-offset: 4px; }

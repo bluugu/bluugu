@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { navMock } from './test-utils'
 vi.mock('next/navigation', () => navMock())
 const moveItem = vi.fn()
@@ -35,10 +35,10 @@ describe('MonthStrip', () => {
     expect(within(screen.getByTestId('mday-2026-12-01')).getByRole('link', { name: /China trip/ })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /China trip/ })).toHaveLength(1)
   })
-  it('zooms in', () => {
+  it('zooms in smoothly', async () => {
     render(<MonthStrip items={[]} month="2026-12-01" />)
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
-    expect(screen.getByTestId('mday-2026-12-01')).toHaveStyle({ zoom: '1.25' })
+    await waitFor(() => expect(screen.getByLabelText('Month').style.getPropertyValue('--zoom')).toBe('1.25'))
   })
   it('moves a thumbnail to another day with press and hold', () => {
     vi.useFakeTimers()

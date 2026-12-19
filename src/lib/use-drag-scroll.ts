@@ -50,7 +50,7 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>, options: DragS
       const rect = card.getBoundingClientRect()
       // The copy that follows the pointer: an unzoomed wrapper (so left/top are plain pixels)
       // around a clone at the column's zoom (so it matches the card's size).
-      const zoom = Number(card.closest<HTMLElement>('[data-day]')?.style.zoom) || 1
+      const zoom = Number(el.style.getPropertyValue('--zoom')) || 1
       const ghost = document.createElement('div')
       ghost.dataset.ghost = 'true'
       ghost.setAttribute('aria-hidden', 'true')

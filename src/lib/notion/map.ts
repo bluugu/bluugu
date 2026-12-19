@@ -1,7 +1,7 @@
 import type { PageObjectResponse } from '@notionhq/client'
 import {
-  LINES, TYPES, STATUSES, STAGES, isOneOf,
-  type Collection, type Item, type ItemType, type Line, type PlannerImage, type Stage, type Status,
+  LINES, TYPES, STATUSES, STAGES, EVENT_COLOURS, isOneOf,
+  type Collection, type EventColour, type Item, type ItemType, type Line, type PlannerImage, type Stage, type Status,
 } from '../domain'
 import { createHash } from 'node:crypto'
 import { fileKey, imageSrc } from '../images/keys'
@@ -21,6 +21,7 @@ export interface ItemInput {
   hook: string | null
   platform: string | null
   notes: string | null
+  colour: EventColour | null
   newUploadIds: string[]
   keepImageKeys: string[]
 }
@@ -30,7 +31,7 @@ export function itemToInput(item: Item): ItemInput {
   return {
     title: item.title, line: item.line, type: item.type, status: item.status, start: item.start, end: item.end,
     collectionId: item.collectionId, link: item.link, client: item.client, stage: item.stage, format: item.format,
-    hook: item.hook, platform: item.platform, notes: null,
+    hook: item.hook, platform: item.platform, notes: null, colour: item.colour,
     newUploadIds: [], keepImageKeys: item.images.map((i) => i.fileKey),
   }
 }
@@ -38,7 +39,7 @@ export function itemToInput(item: Item): ItemInput {
 export function emptyInput(): ItemInput {
   return {
     title: '', line: null, type: null, status: null, start: null, end: null, collectionId: null,
-    link: null, client: null, stage: null, format: null, hook: null, platform: null, notes: null,
+    link: null, client: null, stage: null, format: null, hook: null, platform: null, notes: null, colour: null,
     newUploadIds: [], keepImageKeys: [],
   }
 }
@@ -139,6 +140,7 @@ export function pageToItem(page: PageObjectResponse): Item {
     format: selectName(page, 'Format'),
     hook: textOf(page, 'Hook'),
     platform: selectName(page, 'Platform'),
+    colour: pick(EVENT_COLOURS, selectName(page, 'Colour')),
     lastEdited: versionOf(page),
   }
 }
@@ -172,6 +174,7 @@ export function itemInputToProperties(input: ItemInput): Record<string, unknown>
     Client: rich(input.client),
     Link: { url: input.link || null },
     Collection: { relation: input.collectionId ? [{ id: input.collectionId }] : [] },
+    Colour: sel(input.colour),
   }
 }
 
@@ -197,6 +200,7 @@ export function changedProperties(input: ItemInput, before: Item): Record<string
     Client: norm(input.client) === before.client,
     Link: norm(input.link) === before.link,
     Collection: norm(input.collectionId) === before.collectionId,
+    Colour: norm(input.colour) === before.colour,
   }
   return Object.fromEntries(Object.entries(all).filter(([k]) => !same[k]))
 }

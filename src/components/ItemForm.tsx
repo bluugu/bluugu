@@ -1,7 +1,7 @@
 'use client'
 import { useState, useTransition, type FormEvent } from 'react'
 import Link from 'next/link'
-import { LINES, STATUSES, TYPES, type Collection, type Item, type ItemType, type Line, type Stage, type Status } from '@/lib/domain'
+import { EVENT_COLOURS, LINES, STATUSES, TYPES, eventColourHex, type Collection, type EventColour, type Item, type ItemType, type Line, type Stage, type Status } from '@/lib/domain'
 import { dueDateOf, setDueDate } from '@/lib/item-form'
 import { saveItem, deleteItem, createCollection, type SaveState } from '@/app/actions'
 import { ChipGroup } from './ChipGroup'
@@ -32,6 +32,7 @@ export function ItemForm({ collections: initialCollections, item, initialDate }:
   const [format, setFormat] = useState<string | null>(item?.format ?? null)
   const [hook, setHook] = useState(item?.hook ?? '')
   const [platform, setPlatform] = useState<string | null>(item?.platform ?? null)
+  const [colour, setColour] = useState<EventColour>(item?.colour ?? 'Pink')
   const [notes, setNotes] = useState('')
   const [collections, setCollections] = useState(initialCollections)
   const [adding, setAdding] = useState(false)
@@ -103,6 +104,20 @@ export function ItemForm({ collections: initialCollections, item, initialDate }:
 
         <ChipGroup name="line" legend="Line" options={LINES} value={line} onChange={setLine} />
         <ChipGroup name="type" legend="Type" hint="sets the tag colour" options={TYPES} value={type} onChange={setType} />
+
+        {type === 'Event' && (
+          <fieldset className={styles.field}>
+            <legend className={styles.label}>Colour<span className={styles.hint}>the band across its dates on the timeline</span></legend>
+            <div className={styles.swatches}>
+              {EVENT_COLOURS.map((c) => (
+                <label key={c} className={styles.swatch} title={c} style={{ ['--swatch' as string]: eventColourHex(c) }}>
+                  <input type="radio" name="colour" value={c} checked={colour === c} onChange={() => setColour(c)} aria-label={c} />
+                  <span aria-hidden="true" />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <div className={styles.field}>
           <span className={styles.label}>Date<span className={styles.hint}>one day, or a start → end range for dev / commissions</span></span>
