@@ -35,7 +35,7 @@ Your other Notion pages, including Content Plan and the ORR × bluugu page, are 
 
 ### 3. Vercel (where the planner lives)
 
-1. Sign in at **vercel.com**. Use the **Pro** plan, because the free Hobby plan is for non-commercial use only.
+1. Sign in at **vercel.com** on the free **Hobby** plan. It's fine for personal, non-commercial use like this. Move to **Pro** if the planner is ever used for paid client work or by a team.
 2. **Add New → Project** → import the GitHub repository **bluugu/bluugu**.
 3. **Storage → Create → Blob**. Set it to **Private** and connect it to this project. This is where private copies of the pictures are kept.
 
