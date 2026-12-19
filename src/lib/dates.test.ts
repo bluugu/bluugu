@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  daysBetween,
   addDays, compareDates, weekdayShort, weekdayLetter, formatShort, monthLabel,
   formatMonthYear, todayLocal, startOfMonth, daysInMonth,
 } from './dates'
@@ -29,5 +30,10 @@ describe('dates (date-only, zone-proof)', () => {
     const d = new Date()
     const expected = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     expect(todayLocal()).toBe(expected)
+  })
+  it('counts the days between two dates', () => {
+    expect(daysBetween('2026-12-18', '2026-12-22')).toBe(4)
+    expect(daysBetween('2026-12-22', '2026-12-18')).toBe(-4)
+    expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2) // across a clock change
   })
 })

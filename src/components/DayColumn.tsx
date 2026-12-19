@@ -24,6 +24,7 @@ export function DayColumn({ day, items, today, zoom = 1, periods = [], labels = 
       className={`${styles.col} ${today ? styles.today : ''}`}
       style={style}
       data-testid={`day-${day}`}
+      data-day={day}
       data-periods={periods.length || undefined}
       aria-label={day}
     >

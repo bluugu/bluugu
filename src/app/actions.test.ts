@@ -3,12 +3,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const requireUser = vi.fn()
 vi.mock('@/lib/auth/require-user', () => ({ requireUser: () => requireUser() }))
-const repo = { createItem: vi.fn(), updateItem: vi.fn(), deleteItem: vi.fn(), createCollection: vi.fn() }
+const repo = { getItem: vi.fn(), createItem: vi.fn(), updateItem: vi.fn(), deleteItem: vi.fn(), createCollection: vi.fn() }
 const invalidatePlanner = vi.fn()
 vi.mock('@/lib/repo', () => ({ getRepo: () => repo, invalidatePlanner: () => invalidatePlanner() }))
 vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw Object.assign(new Error('NEXT_REDIRECT'), { to }) } }))
 
-import { saveItem, deleteItem, createCollection } from './actions'
+import { saveItem, deleteItem, createCollection, moveItem } from './actions'
+import { item } from '@/lib/test-helpers'
 
 function fd(o: Record<string, string>) {
   const f = new FormData()
@@ -67,5 +68,35 @@ describe('deleteItem / createCollection', () => {
   })
   it('needs a collection name', async () => {
     expect(await createCollection(fd({ name: ' ' }))).toMatchObject({ ok: false })
+  })
+})
+
+describe('moveItem (drag and drop)', () => {
+  const tee = item({ id: 'tee', title: 'Eye tee', start: '2026-12-15', end: '2026-12-19', lastEdited: 'V1', images: [{ pageId: 'tee', fileKey: 'k1', name: 'a.jpg', src: '/x' }] })
+  it('saves only the new dates, keeping the range length, and stays on the page', async () => {
+    repo.getItem.mockResolvedValue(tee)
+    repo.updateItem.mockResolvedValue({ ok: true, id: 'tee' })
+    expect(await moveItem('tee', '2026-12-22', 'V1')).toEqual({ ok: true })
+    expect(repo.updateItem).toHaveBeenCalledWith('tee', expect.objectContaining({ title: 'Eye tee', start: '2026-12-22', end: '2026-12-26', keepImageKeys: ['k1'], newUploadIds: [] }), 'V1')
+    expect(invalidatePlanner).toHaveBeenCalled()
+  })
+  it('refuses when the item changed in Notion since the page loaded', async () => {
+    repo.getItem.mockResolvedValue({ ...tee, lastEdited: 'V2' })
+    expect(await moveItem('tee', '2026-12-22', 'V1')).toMatchObject({ ok: false, message: expect.stringContaining('changed in Notion') })
+    expect(repo.updateItem).not.toHaveBeenCalled()
+  })
+  it('reports a missing item, a bad day and a Notion failure', async () => {
+    repo.getItem.mockResolvedValue(null)
+    expect(await moveItem('tee', '2026-12-22', 'V1')).toMatchObject({ ok: false })
+    expect(await moveItem('tee', 'soon', 'V1')).toMatchObject({ ok: false })
+    repo.getItem.mockResolvedValue(tee)
+    repo.updateItem.mockRejectedValue(new Error('down'))
+    expect(await moveItem('tee', '2026-12-22', 'V1')).toMatchObject({ ok: false, message: expect.any(String) })
+    expect(invalidatePlanner).not.toHaveBeenCalled()
+  })
+  it('requires sign-in', async () => {
+    requireUser.mockRejectedValue(new Error('NEXT_REDIRECT'))
+    await expect(moveItem('tee', '2026-12-22', 'V1')).rejects.toThrow()
+    expect(repo.getItem).not.toHaveBeenCalled()
   })
 })

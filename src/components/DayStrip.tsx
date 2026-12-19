@@ -5,9 +5,11 @@ import { monthLabel } from '@/lib/dates'
 import { dayWindow, groupByDay, laneCount, periodsOf, periodsOn, periodLabelsOn } from '@/lib/timeline'
 import { useToday } from '@/lib/use-today'
 import { useDragScroll } from '@/lib/use-drag-scroll'
+import { useItemMoves } from '@/lib/use-item-moves'
 import { useZoom } from '@/lib/use-zoom'
 import { DayColumn } from './DayColumn'
 import { ZoomControls } from './ZoomControls'
+import { MoveNotice } from './MoveNotice'
 import { useStripLabel } from './StripLabel'
 import styles from './DayStrip.module.css'
 
@@ -15,8 +17,9 @@ const COL = 164
 const SPAN = 60
 const EDGE = 7
 
-/** Sideways-sliding day columns. Opens on `anchor` (or today), loads more days at either edge, drags and zooms. */
-export function DayStrip({ items, anchor }: { items: Item[]; anchor: string | null }) {
+/** Sideways-sliding day columns. Opens on `anchor` (or today), loads more days at either edge, drags, zooms, and moves cards by press-and-hold. */
+export function DayStrip({ items: given, anchor }: { items: Item[]; anchor: string | null }) {
+  const { shown: items, drop, error, clearError } = useItemMoves(given)
   const today = useToday()
   const centre = anchor ?? today
   const [extra, setExtra] = useState({ past: 0, future: 0 })
@@ -25,7 +28,7 @@ export function DayStrip({ items, anchor }: { items: Item[]; anchor: string | nu
   const periods = useMemo(() => periodsOf(items), [items])
   const lanes = laneCount(periods)
   const scroller = useRef<HTMLDivElement>(null)
-  useDragScroll(scroller)
+  useDragScroll(scroller, { onDropItem: drop })
   const zoomState = useZoom(scroller)
   const { zoom } = zoomState
   const col = COL * zoom
@@ -94,6 +97,7 @@ export function DayStrip({ items, anchor }: { items: Item[]; anchor: string | nu
       </div>
       <button type="button" className={`${styles.arrow} ${styles.right}`} onClick={() => slide(1)} aria-label="Later days">›</button>
       <ZoomControls zoom={zoomState} />
+      <MoveNotice message={error} onClose={clearError} />
     </div>
   )
 }

@@ -3,8 +3,11 @@ import { redirect } from 'next/navigation'
 import { requireUser } from '@/lib/auth/require-user'
 import { getRepo, invalidatePlanner } from '@/lib/repo'
 import { formToInput } from '@/lib/item-form'
-import { notionMessage } from '@/lib/repo/types'
+import { CONFLICT_MESSAGE, notionMessage } from '@/lib/repo/types'
 import { LINES, isOneOf, type Line } from '@/lib/domain'
+import { isDateString } from '@/lib/dates'
+import { movedDates } from '@/lib/timeline'
+import { itemToInput } from '@/lib/notion/map'
 
 export type SaveState =
   | null
@@ -30,6 +33,31 @@ export async function saveItem(_prev: SaveState, fd: FormData): Promise<SaveStat
   invalidatePlanner()
   const day = input.type === 'Commission / Collab' ? (input.end ?? input.start) : input.start
   redirect(day ? `/?date=${day}` : '/')
+}
+
+export type MoveResult = { ok: true } | { ok: false; message: string }
+
+/**
+ * Drag and drop on the timeline: put an item on another day. Only its dates change
+ * (a range keeps its length); `opened` is the version the page showed, so a change
+ * made in Notion meanwhile is never overwritten.
+ */
+export async function moveItem(id: string, day: string, opened: string): Promise<MoveResult> {
+  await requireUser()
+  if (!isDateString(day)) return { ok: false, message: 'That isn’t a day on the calendar.' }
+  try {
+    const current = await getRepo().getItem(id)
+    if (!current) return { ok: false, message: 'That item no longer exists in Notion.' }
+    if (current.lastEdited !== opened) return { ok: false, message: `${CONFLICT_MESSAGE}. Refresh to see the latest.` }
+    const dates = movedDates(current, day)
+    if (!dates) return { ok: false, message: 'This item has no date to move.' }
+    const result = await getRepo().updateItem(id, { ...itemToInput(current), ...dates }, opened)
+    if (!result.ok) return { ok: false, message: result.message }
+  } catch (err) {
+    return { ok: false, message: notionMessage(err) }
+  }
+  invalidatePlanner()
+  return { ok: true }
 }
 
 /** Move an item to Notion's trash. */

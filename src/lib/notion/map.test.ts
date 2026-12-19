@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import type { PageObjectResponse } from '@notionhq/client'
 import fixtures from './__fixtures__/pages.json'
-import { pageToItem, pageToCollection, filesOf, itemInputToProperties, emptyInput } from './map'
+import { pageToItem, pageToCollection, filesOf, itemInputToProperties, emptyInput, itemToInput, changedProperties } from './map'
 import { fileKey } from '../images/keys'
 
 const page = (k: keyof typeof fixtures) => fixtures[k] as unknown as PageObjectResponse
@@ -68,5 +68,17 @@ describe('itemInputToProperties', () => {
     expect(p.Client).toEqual({ rich_text: [{ text: { content: 'ORR' } }] })
     expect(p.Link).toEqual({ url: null })
     expect(p).not.toHaveProperty('Images')
+  })
+})
+
+describe('itemToInput', () => {
+  it('turns an item back into a save that changes nothing but what you change', () => {
+    const before = pageToItem(page('fullRow'))
+    const input = itemToInput(before)
+    expect(input.keepImageKeys).toEqual(before.images.map((i) => i.fileKey))
+    expect(input.newUploadIds).toEqual([])
+    expect(input.notes).toBeNull()
+    expect(changedProperties(input, before)).toEqual({})
+    expect(Object.keys(changedProperties({ ...input, start: '2027-01-05', end: null }, before))).toEqual(['Date'])
   })
 })

@@ -11,7 +11,7 @@ export function ItemCard({ item }: { item: Item }) {
   const sub = isCommission ? (item.client ?? item.line) : item.line
   const showRange = !isCommission && item.start && item.end && item.end !== item.start
   return (
-    <Link href={`/items/${item.id}`} className={styles.card} title={item.title} draggable={false}>
+    <Link href={`/items/${item.id}`} className={styles.card} title={item.title} draggable={false} data-item-id={item.id}>
       {item.images[0] && (
         <div className={styles.image}>
           <PlannerImage image={item.images[0]} alt={item.title} />

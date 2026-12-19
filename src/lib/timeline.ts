@@ -1,9 +1,20 @@
 import type { Item, ItemType, Line } from './domain'
-import { addDays, compareDates, weekdayShort } from './dates'
+import { addDays, compareDates, daysBetween, weekdayShort } from './dates'
 
 export function placementDate(item: Item): string | null {
   if (item.type === 'Commission / Collab') return item.end ?? item.start
   return item.start
+}
+
+/**
+ * New dates for an item dropped on `day`: the day it sits on (its due date for commissions)
+ * becomes `day`, and the rest of its range shifts with it, keeping its length.
+ */
+export function movedDates(item: Item, day: string): { start: string; end: string | null } | null {
+  const from = placementDate(item)
+  if (!from || !item.start) return null
+  const shift = daysBetween(from, day)
+  return { start: addDays(item.start, shift), end: item.end ? addDays(item.end, shift) : null }
 }
 
 const DAY_ORDER: (ItemType | null)[] = ['Product drop', 'Website live', 'Content', 'Product dev', 'Commission / Collab', 'Event', null]

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { placementDate, groupByDay, filterByLines, dayWindow, extendWindow, periodsOf, periodsOn, periodLabelsOn } from './timeline'
+import { placementDate, groupByDay, filterByLines, dayWindow, extendWindow, periodsOf, periodsOn, periodLabelsOn, movedDates } from './timeline'
 import { item } from './test-helpers'
 
 describe('timeline', () => {
@@ -69,5 +69,24 @@ describe('event periods', () => {
     expect(named('2026-12-21')).toBe(1) // next Monday
     expect(named('2026-12-28')).toBe(1) // Monday, last day
     expect(periodLabelsOn(ps, '2026-12-16', '2026-12-16').length).toBe(1) // strip opens mid-trip
+  })
+})
+
+describe('moving an item to another day', () => {
+  it('moves a one-day item to the day it was dropped on', () => {
+    expect(movedDates(item({ start: '2026-12-18', end: null }), '2026-12-22')).toEqual({ start: '2026-12-22', end: null })
+  })
+  it('keeps a range the same length', () => {
+    expect(movedDates(item({ start: '2026-12-15', end: '2026-12-19' }), '2026-12-22')).toEqual({ start: '2026-12-22', end: '2026-12-26' })
+  })
+  it('moves a commission by its due date, start following', () => {
+    const c = item({ type: 'Commission / Collab', start: '2026-12-01', end: '2026-12-17' })
+    expect(movedDates(c, '2026-12-20')).toEqual({ start: '2026-12-04', end: '2026-12-20' })
+  })
+  it('works across a month and year end', () => {
+    expect(movedDates(item({ start: '2026-12-30', end: '2027-01-02' }), '2027-02-27')).toEqual({ start: '2027-02-27', end: '2027-03-02' })
+  })
+  it('has nothing to move for undated items', () => {
+    expect(movedDates(item({ start: null, end: null }), '2026-12-22')).toBeNull()
   })
 })

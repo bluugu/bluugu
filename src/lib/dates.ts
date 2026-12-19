@@ -39,6 +39,11 @@ export function addDays(d: string, n: number): string {
   return fromUtc(toUtc(d) + n * DAY_MS)
 }
 
+/** Whole days from `a` to `b` (negative when `b` is earlier). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((toUtc(b) - toUtc(a)) / DAY_MS)
+}
+
 export function compareDates(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
 }

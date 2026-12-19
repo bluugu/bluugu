@@ -1,7 +1,9 @@
-import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { navMock } from './test-utils'
 vi.mock('next/navigation', () => navMock())
+const moveItem = vi.fn()
+vi.mock('@/app/actions', () => ({ moveItem: (...a: unknown[]) => moveItem(...a) }))
 import { DayStrip } from './DayStrip'
 import { item } from '@/lib/test-helpers'
 
@@ -69,5 +71,67 @@ describe('DayStrip', () => {
     expect(column('2026-12-18')).toHaveStyle({ zoom: '0.75' })
     fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+  })
+
+  describe('press and hold to move a card', () => {
+    const pointAt = (el: Element | null) => { document.elementFromPoint = () => el }
+    const setup = () => {
+      vi.useFakeTimers()
+      const tee = item({ id: 'tee', start: '2026-12-18', title: 'Eye tee', lastEdited: 'V1' })
+      render(<DayStrip items={[tee]} anchor="2026-12-18" />)
+      return screen.getByRole('link', { name: /Eye tee/ })
+    }
+    const lift = (card: HTMLElement) => {
+      fireEvent.mouseDown(card, { button: 0, clientX: 500, clientY: 300 })
+      act(() => { vi.advanceTimersByTime(300) })
+    }
+    afterEach(() => { vi.useRealTimers(); moveItem.mockReset() })
+
+    it('picks the card up after a short hold and drops it on another day', async () => {
+      moveItem.mockResolvedValue({ ok: true })
+      const card = setup()
+      lift(card)
+      expect(card).toHaveAttribute('data-lifted')
+      pointAt(column('2026-12-21'))
+      fireEvent.mouseMove(window, { clientX: 900, clientY: 300 })
+      expect(column('2026-12-21')).toHaveAttribute('data-drop-target')
+      fireEvent.mouseUp(window, { clientX: 900, clientY: 300 })
+      expect(moveItem).toHaveBeenCalledWith('tee', '2026-12-21', 'V1')
+      // moves straight away, before Notion answers
+      expect(within(column('2026-12-21')).getByText('Eye tee')).toBeInTheDocument()
+      expect(within(column('2026-12-18')).queryByText('Eye tee')).toBeNull()
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+      screen.getByRole('link', { name: /Eye tee/ }).dispatchEvent(click)
+      expect(click.defaultPrevented).toBe(true)
+    })
+    it('puts the card back and says why when the save fails', async () => {
+      moveItem.mockResolvedValue({ ok: false, message: 'This item changed in Notion since you opened it' })
+      const card = setup()
+      lift(card)
+      pointAt(column('2026-12-21'))
+      fireEvent.mouseMove(window, { clientX: 900, clientY: 300 })
+      fireEvent.mouseUp(window, { clientX: 900, clientY: 300 })
+      vi.useRealTimers()
+      await waitFor(() => expect(within(column('2026-12-18')).getByText('Eye tee')).toBeInTheDocument())
+      expect(screen.getByRole('alert')).toHaveTextContent(/changed in Notion/)
+    })
+    it('dropping back on the same day saves nothing', () => {
+      const card = setup()
+      lift(card)
+      pointAt(column('2026-12-18'))
+      fireEvent.mouseMove(window, { clientX: 510, clientY: 300 })
+      fireEvent.mouseUp(window, { clientX: 510, clientY: 300 })
+      expect(moveItem).not.toHaveBeenCalled()
+      expect(card).not.toHaveAttribute('data-lifted')
+    })
+    it('a quick drag on a card still scrolls instead of picking it up', () => {
+      const card = setup()
+      fireEvent.mouseDown(card, { button: 0, clientX: 500, clientY: 300 })
+      fireEvent.mouseMove(window, { clientX: 400, clientY: 300 })
+      act(() => { vi.advanceTimersByTime(500) })
+      expect(card).not.toHaveAttribute('data-lifted')
+      fireEvent.mouseUp(window, { clientX: 400, clientY: 300 })
+      expect(moveItem).not.toHaveBeenCalled()
+    })
   })
 })

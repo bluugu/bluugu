@@ -25,6 +25,16 @@ export interface ItemInput {
   keepImageKeys: string[]
 }
 
+/** A save that keeps everything as it is (images included, page body untouched); change fields on it before saving. */
+export function itemToInput(item: Item): ItemInput {
+  return {
+    title: item.title, line: item.line, type: item.type, status: item.status, start: item.start, end: item.end,
+    collectionId: item.collectionId, link: item.link, client: item.client, stage: item.stage, format: item.format,
+    hook: item.hook, platform: item.platform, notes: null,
+    newUploadIds: [], keepImageKeys: item.images.map((i) => i.fileKey),
+  }
+}
+
 export function emptyInput(): ItemInput {
   return {
     title: '', line: null, type: null, status: null, start: null, end: null, collectionId: null,
