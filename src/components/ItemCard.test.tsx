@@ -10,7 +10,12 @@ describe('ItemCard', () => {
     render(<ItemCard item={item({ title: 'Untitled', start: '2026-12-18' })} />)
     expect(screen.getByText('Untitled')).toBeInTheDocument()
     expect(screen.getByTestId('type-dot')).toHaveStyle({ backgroundColor: '#BDBDBD' })
-    expect(screen.getByTestId('image-placeholder')).toBeInTheDocument()
+  })
+  it('shows just text when the item has no image', () => {
+    render(<ItemCard item={item({ title: 'Plain note', type: 'Content', line: 'bluu' })} />)
+    expect(screen.getByText('Plain note')).toBeInTheDocument()
+    expect(screen.queryByTestId('image-placeholder')).not.toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
   it('colours the type tag', () => {
     render(<ItemCard item={item({ type: 'Product dev', line: 'INS' })} />)

@@ -5,7 +5,7 @@ describe('domain', () => {
   it('has the exact lines, types, statuses and stages', () => {
     expect(STAGES).toEqual(['Brief', 'Concept', '3D / Sampling', 'Revisions', 'Final', 'Delivered'])
     expect(LINES).toEqual(['bluugu', 'bluu', '()gu', 'INS', 'Commission & Collab'])
-    expect(TYPES).toEqual(['Content', 'Product drop', 'Product dev', 'Website live', 'Commission / Collab'])
+    expect(TYPES).toEqual(['Content', 'Product drop', 'Product dev', 'Website live', 'Commission / Collab', 'Event'])
     expect(STATUSES).toEqual(['Idea', 'In progress', 'Ready', 'Done / Live'])
   })
 

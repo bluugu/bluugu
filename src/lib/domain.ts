@@ -1,5 +1,5 @@
 export const LINES = ['bluugu', 'bluu', '()gu', 'INS', 'Commission & Collab'] as const
-export const TYPES = ['Content', 'Product drop', 'Product dev', 'Website live', 'Commission / Collab'] as const
+export const TYPES = ['Content', 'Product drop', 'Product dev', 'Website live', 'Commission / Collab', 'Event'] as const
 export const STATUSES = ['Idea', 'In progress', 'Ready', 'Done / Live'] as const
 export const STAGES = ['Brief', 'Concept', '3D / Sampling', 'Revisions', 'Final', 'Delivered'] as const
 
@@ -61,9 +61,15 @@ const TYPE_COLOURS: Record<ItemType, string> = {
   'Product dev': '#E8890C',
   'Website live': '#19A463',
   'Commission / Collab': '#8A4DFF',
+  Event: '#E0457B',
 }
 
 export const UNKNOWN_COLOUR = '#BDBDBD'
+
+/** Soft background wash for an event period (the type colour at about 12%). */
+export function periodTint(type: ItemType | null): string {
+  return `${typeColour(type)}1F`
+}
 
 export function typeColour(type: ItemType | null): string {
   return type ? TYPE_COLOURS[type] : UNKNOWN_COLOUR

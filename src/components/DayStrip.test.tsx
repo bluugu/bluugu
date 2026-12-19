@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { navMock } from './test-utils'
 vi.mock('next/navigation', () => navMock())
 import { DayStrip } from './DayStrip'
@@ -25,5 +25,49 @@ describe('DayStrip', () => {
   it('puts commissions on their due date', () => {
     render(<DayStrip items={[item({ type: 'Commission / Collab', start: '2026-12-01', end: '2026-12-17', title: 'Due thing' })]} anchor="2026-12-18" />)
     expect(within(column('2026-12-17')).getByText('Due thing')).toBeInTheDocument()
+  })
+
+  it('shows an event as a coloured period with its name once, not as a card', () => {
+    const trip = item({ id: 'trip', type: 'Event', title: 'China trip', start: '2026-12-14', end: '2026-12-16' })
+    render(<DayStrip items={[trip]} anchor="2026-12-18" />)
+    for (const d of ['2026-12-14', '2026-12-15', '2026-12-16']) expect(column(d)).toHaveAttribute('data-periods', '1')
+    expect(column('2026-12-17')).not.toHaveAttribute('data-periods')
+    expect(screen.getAllByText('China trip')).toHaveLength(1)
+    expect(within(column('2026-12-14')).getByRole('link', { name: /China trip/ })).toHaveAttribute('href', '/items/trip')
+  })
+  it('scrolls sideways when dragged with the mouse, and a drag does not open a card', () => {
+    const a = item({ id: 'a', start: '2026-12-18', title: 'Card A' })
+    render(<DayStrip items={[a]} anchor="2026-12-18" />)
+    const strip = screen.getByLabelText('Days')
+    let left = 1000
+    Object.defineProperty(strip, 'scrollLeft', { configurable: true, get: () => left, set: (v: number) => { left = v } })
+    const card = screen.getByRole('link', { name: /Card A/ })
+    fireEvent.mouseDown(card, { button: 0, clientX: 500, clientY: 300 })
+    fireEvent.mouseMove(window, { clientX: 300, clientY: 300 })
+    fireEvent.mouseUp(window, { clientX: 300, clientY: 300 })
+    expect(left).toBe(1200)
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    card.dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(true)
+  })
+  it('a plain click is not treated as a drag', () => {
+    render(<DayStrip items={[item({ id: 'a', start: '2026-12-18', title: 'Card A' })]} anchor="2026-12-18" />)
+    const card = screen.getByRole('link', { name: /Card A/ })
+    fireEvent.mouseDown(card, { button: 0, clientX: 500, clientY: 300 })
+    fireEvent.mouseUp(window, { clientX: 501, clientY: 300 })
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    card.dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(false)
+  })
+  it('zooms with the buttons and with ctrl + scroll', () => {
+    render(<DayStrip items={[]} anchor="2026-12-18" />)
+    expect(column('2026-12-18')).toHaveStyle({ zoom: '1' })
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+    expect(column('2026-12-18')).toHaveStyle({ zoom: '1.25' })
+    fireEvent.wheel(screen.getByLabelText('Days'), { ctrlKey: true, deltaY: 100 })
+    fireEvent.wheel(screen.getByLabelText('Days'), { ctrlKey: true, deltaY: 100 })
+    expect(column('2026-12-18')).toHaveStyle({ zoom: '0.75' })
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
   })
 })

@@ -33,6 +33,8 @@
 .newCol { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: start; }
 .newCol .error { grid-column: 1 / -1; }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+/* A fieldset's legend isn't spaced by the flex gap, so the chips need their own room below it. */
+legend.label + .chips { margin-top: 10px; }
 .chip { position: relative; border: 1px solid #d2d2d2; border-radius: 999px; padding: 7px 12px; font-size: 12px; cursor: pointer; background: #fff; }
 .chip input, .step input { position: absolute; opacity: 0; pointer-events: none; }
 .chip:hover { border-color: #888; }

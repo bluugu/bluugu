@@ -1,6 +1,9 @@
-.strip { flex: 1; display: flex; overflow-x: auto; min-height: 0; }
-.col { flex: 0 0 38px; width: 38px; border-right: 1px solid #ececec; background: #fafafa; display: flex; flex-direction: column; min-height: 0; }
-.today { background: #f1f4fa; }
+.frame { position: relative; flex: 1; min-height: 0; display: flex; }
+.strip { flex: 1; display: flex; overflow-x: auto; min-height: 0; cursor: grab; }
+.strip[data-dragging] { cursor: grabbing; user-select: none; }
+.strip[data-dragging] a { cursor: grabbing; }
+.col { flex: 0 0 38px; width: 38px; border-right: 1px solid #ececec; background-color: #fafafa; display: flex; flex-direction: column; min-height: 0; }
+.today { background-color: #f1f4fa; }
 .head { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0 8px; }
 .wd { font-size: 9.5px; color: #8a8a8a; }
 .num { font-size: 12px; color: #222; }
@@ -9,4 +12,6 @@
 .thumb { display: flex; flex-direction: column; width: 30px; gap: 0; }
 .thumb:hover .pic { outline: 1px solid #999; }
 .pic { display: block; width: 30px; height: 30px; overflow: hidden; border-radius: 2px; }
+.text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; width: 30px; font-size: 7.5px; line-height: 1.25; color: #222; overflow-wrap: anywhere; background: #fff; border: 1px solid #e4e4e4; border-radius: 2px; padding: 2px; }
+.thumb:hover .text { border-color: #999; }
 .strip3 { display: block; height: 3px; width: 30px; margin-top: 2px; }

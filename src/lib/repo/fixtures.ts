@@ -42,6 +42,7 @@ export function seedItems(): Item[] {
     it('it-art', { title: 'bluugu painting series', line: 'bluugu', type: 'Content', status: 'Idea', start: '2026-12-26', collectionId: 'col-aw27', format: 'carousel', platform: 'instagram' }),
     it('it-commission', { title: 'Studio commission — stage set', line: 'Commission & Collab', type: 'Commission / Collab', status: 'In progress', start: '2026-12-01', end: '2026-12-17', client: 'Studio K', stage: 'Revisions' }, [6]),
     it('it-aw27-dev', { title: 'AW27 outerwear sample', line: 'bluugu', type: 'Product dev', status: 'Idea', start: '2027-02-10', collectionId: 'col-aw27' }),
+    it('it-trip', { title: 'China trip', line: 'Commission & Collab', type: 'Event', status: 'Ready', start: '2026-12-14', end: '2026-12-28', client: 'ORR' }),
     it('it-messy', { title: 'Untitled', start: '2026-12-19' }),
     it('it-nodate', { title: 'Someday idea', line: 'bluu', type: 'Content' }),
   ]

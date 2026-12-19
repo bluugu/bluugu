@@ -11,11 +11,13 @@ export function ItemCard({ item }: { item: Item }) {
   const sub = isCommission ? (item.client ?? item.line) : item.line
   const showRange = !isCommission && item.start && item.end && item.end !== item.start
   return (
-    <Link href={`/items/${item.id}`} className={styles.card} title={item.title}>
-      <div className={styles.image}>
-        <PlannerImage image={item.images[0] ?? null} alt={item.title} />
-      </div>
-      <div className={styles.body}>
+    <Link href={`/items/${item.id}`} className={styles.card} title={item.title} draggable={false}>
+      {item.images[0] && (
+        <div className={styles.image}>
+          <PlannerImage image={item.images[0]} alt={item.title} />
+        </div>
+      )}
+      <div className={`${styles.body} ${item.images[0] ? '' : styles.textOnly}`}>
         <TypeTag type={item.type} />
         <div className={styles.title}>{item.title}</div>
         {sub && <div className={styles.sub}>{sub}</div>}
